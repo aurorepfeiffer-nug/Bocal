@@ -53,6 +53,7 @@ nav button.on{color:var(--foam);font-style:italic}
 .item .n{font-family:var(--serif);font-size:24px;font-weight:300;line-height:1.15}
 .item .n small{display:block;font-family:var(--sans);font-size:13px;color:var(--mist);margin-top:2px}
 .item .p{font-size:18px;font-weight:500;color:var(--amber);border:1px solid rgba(240,167,58,.5);border-radius:2px;padding:9px 10px;min-width:84px;text-align:center;white-space:nowrap;flex:none;transition:background .2s,color .2s}
+.item .p.plus{font-size:24px;line-height:1;padding:6px 10px;min-width:56px}
 .item .p.ask{color:var(--mist);border-color:var(--line);font-size:16px}
 .item.flash .p{background:var(--amber);color:var(--night)}
 .item:active .n{opacity:.7}
@@ -531,11 +532,7 @@ function memoriserPrix(a, p) {
   a.prix = p;
   a.recents = [p].concat((a.recents || []).filter(x => x !== p)).slice(0, 3);
 }
-function toucherArticle(c, a) {
-  if (a.demander || a.prix === null) return pave(c, a);
-  ajouter(c, a, a.prix);
-  rendreSaisie(c.id + '|' + a.id);
-}
+function toucherArticle(c, a) { pave(c, a); }
 function rendreSaisie(flashId) {
   const vrai = aujourdhui();
   if (jourSaisie && jourSaisie >= vrai) jourSaisie = null;
@@ -556,12 +553,12 @@ function rendreSaisie(flashId) {
   $('#t-courses').textContent = autres > 0 ? '+ ' + euros(autres) + ' le reste (café, à manger, clopes)' : '';
   const ym = auj.slice(0, 7);
   $('#mini').innerHTML = bocalSVG(depenseAlcool(e => e.jour.startsWith(ym)), S.reglages.repere, true);
-  $('#intro').innerHTML = S.intro ? `<div class="intro"><b>Le Bocal</b> note ce que tu dépenses quand tu sors : bières, vin, café, tartes flambées, bretzels, clopes. Un toucher par article, au dernier prix payé. Rien ne sonne, et tes données restent sur ce téléphone.<br><button id="intro-ok">Commencer</button></div>` : '';
+  $('#intro').innerHTML = S.intro ? `<div class="intro"><b>Le Bocal</b> note ce que tu dépenses quand tu sors : bières, vin, café, tartes flambées, bretzels, clopes. Touche un article, tape le prix du bar, c'est noté. Rien ne sonne, et tes données restent sur ce téléphone.<br><button id="intro-ok">Commencer</button></div>` : '';
   if (S.intro) $('#intro-ok').onclick = () => { S.intro = false; sauver(); rendreSaisie(); };
   $('#items').innerHTML = liste().map(({ c, a }) => {
     const q = S.entrees.filter(e => cleJour(e.t) === auj && e.cat === c.id && e.art === a.id).reduce((x, e) => x + (e.qte || 1), 0);
     const id = c.id + '|' + a.id;
-    const p = a.demander || a.prix === null ? `<span class="p ask">prix ?</span>` : `<span class="p">${euros(a.prix)}</span>`;
+    const p = `<span class="p plus">+</span>`;
     return `<button class="item${id === flashId ? ' flash' : ''}" data-a="${id}"><span class="n">${esc(a.nom)}${q ? `<small>${q} ${motJour}</small>` : ''}</span>${p}</button>`;
   }).join('');
   if (flashId) setTimeout(() => { const el = document.querySelector('.item.flash'); if (el) el.classList.remove('flash'); }, 450);
@@ -571,14 +568,8 @@ function rendreSaisie(flashId) {
 function rendreDerniere() {
   const e = S.entrees.find(x => x.id === derniere);
   if (!e) { $('#derniere').innerHTML = ''; return; }
-  const a = article(e.cat, e.art);
-  const recents = a ? (a.recents || []) : [];
-  $('#derniere').innerHTML = `<div class="derniere"><div class="q"><span>Ajouté : <b>${esc(e.nom)}</b></span><span>${euros(e.prix)}</span></div>
-   <div class="chips">${recents.map(p => `<button class="chip${p === e.prix ? ' on' : ''}" data-p="${p}">${euros(p).replace(' €', '')}</button>`).join('')}
-   <button class="chip" data-autre="1">autre prix</button>
-   <button class="chip t${e.cb ? ' on' : ''}" data-cb="1">${CB_ATTOS}</button>
-   <button class="chip t${e.carte ? ' on' : ''}" data-carte="1">${CB_AURORE}</button>
-   <button class="chip x" data-annul="1">annuler</button></div></div>`;
+  $('#derniere').innerHTML = `<div class="derniere"><div class="q"><span>Ajouté : <b>${esc(e.nom)}</b>${payeur(e) ? ' · ' + payeur(e) : ''}</span><span>${euros(e.prix)}</span></div>
+   <div class="chips"><button class="chip" data-autre="1">corriger</button><button class="chip x" data-annul="1">annuler</button></div></div>`;
 }
 function rendreJour(auj) {
   const l = S.entrees.filter(e => cleJour(e.t) === auj).sort((a, b) => b.t - a.t);
@@ -603,7 +594,7 @@ $('#jour').addEventListener('click', ev => { const b = ev.target.closest('[data-
 /* pavé de montant : nouvelle saisie ou correction */
 let pv = null;
 function pave(c, a) {
-  pv = { c, a, txt: a.prix ? String(a.prix).replace('.', ',') : '', carte: false, cb: false, e: null };
+  pv = { c, a, txt: '', carte: false, cb: false, e: null };
   dessinerPave();
 }
 function editer(e) {
@@ -615,10 +606,8 @@ function editer(e) {
 function valeurPave() { const v = parseFloat((pv.txt || '0').replace(',', '.')); return isNaN(v) ? 0 : v; }
 function dessinerPave() {
   const { a, e } = pv;
-  const rec = (a.recents || []);
-  feuille(`<h4>${esc(a.nom)}</h4><div class="sous">${e ? 'Saisie de ' + heure(e.t) + ', ' + dateCourte(cleJour(e.t)) : 'Le prix payé'}</div>
+  feuille(`<h4>${esc(a.nom)}</h4><div class="sous">${e ? 'Saisie de ' + heure(e.t) + ', ' + dateCourte(cleJour(e.t)) : 'Tape le prix payé'}</div>
    <div class="ecran">${(pv.txt || '0')}<i>€</i></div>
-   ${rec.length ? `<div class="chips" style="justify-content:center">${rec.map(p => `<button class="chip" data-p="${p}">${euros(p)}</button>`).join('')}</div>` : ''}
    <div class="clavier">${['1', '2', '3', '4', '5', '6', '7', '8', '9', ',', '0', '⌫'].map(k => `<button data-k="${k}">${k}</button>`).join('')}</div>
    <div class="chips" style="justify-content:center;margin-top:14px">
     <button class="chip t${pv.cb ? ' on' : ''}" data-cb="1">${CB_ATTOS}</button>
@@ -732,8 +721,8 @@ function rendreReglages() {
   const R = S.reglages;
   let h = `<div class="bloc"><h3>Mon repère</h3><p class="aide">Le trait sur le bocal : ce que tu veux dépenser au maximum en alcool par mois. Mets 0 pour ne pas en avoir.</p>
    <div class="champ"><label for="r-rep">Par mois</label><input type="number" id="r-rep" inputmode="decimal" min="0" value="${R.repere || 0}"></div></div>`;
-  h += `<div class="bloc"><h3>Mes articles</h3><p class="aide">Touche un article pour changer son nom ou son prix.</p>`;
-  h += liste().map(({ c, a }) => `<button class="rl" data-ea="${c.id}|${a.id}"><span>${esc(a.nom)}${a.alcool ? ' <small>· alcool</small>' : ''}</span><small>${a.prix === null ? 'prix au 1er toucher' : euros(a.prix)}</small></button>`).join('');
+  h += `<div class="bloc"><h3>Mes articles</h3><p class="aide">Touche un article pour changer son nom, ou le retirer de la liste.</p>`;
+  h += liste().map(({ c, a }) => `<button class="rl" data-ea="${c.id}|${a.id}"><span>${esc(a.nom)}${a.alcool ? ' <small>· alcool</small>' : ''}</span><small>modifier</small></button>`).join('');
   h += `<button class="ajout" id="add-art">+ ajouter un article</button></div>`;
   h += `<div class="bloc"><h3>Ce qu'on aurait pu faire avec</h3><p class="aide">Les envies de la rétrospective du mois.</p>
    ${R.envies.map((v, i) => `<button class="rl" data-ev="${i}"><span>${nombre(1, v.g)} ${esc(v.nom)}</span><small>${euros(v.prix, true)}</small></button>`).join('')}
@@ -761,12 +750,10 @@ function editerArticle(c, a, nouveau) {
   pv = null;
   feuille(`<h4>${nouveau ? 'Nouvel article' : esc(a.nom)}</h4>
    <div class="champ" style="margin-top:14px"><label>Nom</label></div><input id="fa-nom" value="${esc(a.nom)}">
-   <div class="champ"><label for="fa-prix">Prix habituel</label><input type="number" id="fa-prix" inputmode="decimal" step="0.01" value="${a.prix === null ? '' : a.prix}"></div>
    <label class="check"><input type="checkbox" id="fa-alc" ${a.alcool ? 'checked' : ''}>C'est de l'alcool (va dans le bocal)</label>
    <div class="actions"><button class="btn danger" id="fa-sup">Retirer de la liste</button><button class="btn plein" id="fa-ok">Enregistrer</button></div>`);
   $('#fa-ok').onclick = () => {
     a.nom = $('#fa-nom').value.trim() || a.nom;
-    const p = $('#fa-prix').value; a.prix = p === '' ? null : arr(parseFloat(p) || 0);
     a.alcool = $('#fa-alc').checked;
     sauver(); fermer(); rendreReglages(); toast('Enregistré');
   };
