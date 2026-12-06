@@ -117,7 +117,7 @@ nav button.on{color:var(--foam);font-style:italic}
 .ronds i.f{background:var(--foam);border-color:var(--foam)}
 .ronds i.x{border:1.5px dashed var(--amber);background:rgba(240,167,58,.18)}
 .sem7{display:flex;justify-content:space-between;margin:8px 0 14px}.j7{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;color:var(--mist)}.pt{width:26px;height:26px;border-radius:50%;background:rgba(247,234,210,.06)}.pt.v{background:var(--amber)}.pt.s{background:var(--sage)}.pt.f{background:transparent;border:1px dashed rgba(247,234,210,.18)}.pq{font-family:var(--sans);font-style:normal;font-size:13px;color:var(--mist);text-decoration:underline;margin-left:6px}
-.catl.alc{border-left:3px solid var(--amber);padding-left:12px;margin-left:-15px;background:rgba(240,167,58,.07)}.catl.alc .k{font-size:21px}.catl.alc .v{font-size:30px;color:var(--amber)}.toutcompris{font-size:14px;color:var(--mist);text-align:right;padding-top:10px}
+.catl.alc{border-left:3px solid var(--amber);padding-left:12px;margin-left:-15px;background:rgba(240,167,58,.07)}.catl.alc .k{font-size:21px}.catl.alc .v{font-size:30px;color:var(--amber)}.toutcompris{font-size:15px;color:var(--mist);text-align:right;padding-top:12px}.toutcompris b{color:var(--foam);font-family:var(--serif);font-weight:400;font-size:20px}
 .poste{padding:9px 0}.pl{display:flex;justify-content:space-between;align-items:baseline}.pn{font-family:var(--serif);font-size:19px}.pn small{font-family:var(--sans);font-size:14px;color:var(--mist);margin-left:4px}.pv{font-family:var(--serif);font-weight:300;font-size:20px;white-space:nowrap}.pb{height:6px;background:rgba(247,234,210,.06);border-radius:3px;margin-top:6px;overflow:hidden}.pb i{display:block;height:100%;border-radius:3px}
 .pas{font-family:var(--serif);font-style:italic;font-weight:300;font-size:18px;color:var(--mist);line-height:1.5}
 .pas b{color:var(--foam);font-weight:500;font-style:normal}
@@ -158,7 +158,7 @@ nav button.on{color:var(--foam);font-style:italic}
 .alerte.on{display:block}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 84px);transform:translateX(-50%);background:var(--foam);color:var(--night);font-size:16px;padding:9px 14px;border-radius:20px;z-index:50;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap}
 .toast.on{opacity:1}
-.jsel{display:flex;align-items:center;gap:4px;margin-left:-8px}
+.jsel{display:flex;align-items:center;gap:2px;margin-left:-8px}.jsel .lab{letter-spacing:.06em;white-space:nowrap}
 .jsel button{width:34px;height:30px;font-size:22px;color:var(--mist);line-height:1}
 .jsel button:disabled{opacity:.2}
 .passe{margin:14px 22px 0;padding:11px 14px;border-radius:8px;background:rgba(240,167,58,.14);border:1px solid rgba(240,167,58,.45);font-size:15px;line-height:1.4;display:flex;justify-content:space-between;align-items:center;gap:10px}
@@ -233,12 +233,10 @@ nav button.on{color:var(--foam);font-style:italic}
     <div class="num" id="t-total">0<i>€</i></div>
     <div class="ital" id="t-verres">aucun verre</div>
     <div class="courses-du-jour" id="t-courses"></div>
-    <div class="epargne" id="t-epargne"></div>
    </div>
   </div>
   <div id="passe"></div>
   <div id="intro"></div>
-  <div class="cats" id="cats"></div>
   <div class="items" id="items"></div>
   <div id="derniere"></div>
   <div class="jour"><h3 id="jour-titre">Aujourd'hui</h3><div id="jour"></div></div>
@@ -246,7 +244,7 @@ nav button.on{color:var(--foam);font-style:italic}
 
  <section class="screen" id="s-bilan">
   <div class="per">
-   <div class="tabs" id="b-tabs"><button data-k="jour">Jour</button><button data-k="semaine">Semaine</button><button data-k="mois" class="on">Mois</button></div>
+   <div class="tabs" id="b-tabs"><button data-k="semaine">Semaine</button><button data-k="mois" class="on">Mois</button></div>
    <div class="fl"><button id="b-prec" aria-label="Avant">‹</button><button id="b-suiv" aria-label="Après">›</button></div>
   </div>
   <div id="bilan"></div>
@@ -406,16 +404,14 @@ const ENVIES = [
   { nom: 'cours de chant', g: 'm', prix: 40 }, { nom: 'soirée au théâtre', g: 'f', prix: 30 },
   { nom: 'soin pour les cheveux', g: 'm', prix: 20 }, { nom: 'tee-shirt', g: 'm', prix: 25 }];
 function art(id, nom, o) { return Object.assign({ id, nom, prix: null, recents: [], alcool: false, std: 1, paquet: false, demander: false, cache: false }, o || {}); }
+const ORDRE_BAR = ['biere', 'tarte', 'bretzel', 'vin', 'cafe', 'soft'];
 function depart() {
   return {
-    v: 1, intro: true,
+    v: 13, intro: true, migV13: true,
     cats: [
-      { id: 'bar', nom: 'Au bar ou au café', cache: false, articles: [art('biere', 'Bière', { alcool: true }), art('cafe', 'Café'), art('tarte', 'Tarte flambée'), art('bretzel', 'Bretzel'), art('soft', 'Soft ou sans alcool'), art('autrebar', 'Autre', { demander: true })] },
-      { id: 'autrement', nom: 'Sortir autrement', cache: false, articles: [art('resto', 'Resto', { demander: true }), art('cine', 'Ciné', { demander: true }), art('concert', 'Concert ou théâtre', { demander: true }), art('autresortie', 'Autre', { demander: true })] },
-      { id: 'maison', nom: 'À la maison', cache: false, articles: [art('verre', 'Verre', { alcool: true, prix: 0 })] },
-      { id: 'courses', nom: 'Courses', cache: false, articles: [art('superu', 'Super U', { demander: true }), art('maximat', 'Maximat', { demander: true }), art('noel', 'Marché de Noël', { demander: true })] },
-      { id: 'tabac', nom: 'Tabac', cache: false, articles: [art('paquet', 'Paquet', { paquet: true }), art('clope', 'Clope', { clope: true, prix: 0 }), art('jeux', 'Jeux', { demander: true })] }],
-    entrees: [], bons: [], fetes: [],
+      { id: 'bar', nom: 'Au bar ou au café', cache: false, articles: [art('biere', 'Bière', { alcool: true }), art('tarte', 'Tarte flambée'), art('bretzel', 'Bretzel'), art('vin', 'Vin', { alcool: true }), art('cafe', 'Café'), art('soft', 'Soft')] },
+      { id: 'tabac', nom: 'Tabac', cache: false, articles: [art('paquet', 'Paquet de clopes', { paquet: true })] }],
+    entrees: [],
     reglages: { repere: 50, catsBocal: ['alcool'], cigParPaquet: 20, envies: ENVIES.map(e => Object.assign({}, e)) }
   };
 }
@@ -424,28 +420,25 @@ function charger() {
   try { const t = localStorage.getItem(CLE); S = t ? JSON.parse(t) : depart(); }
   catch (e) { S = depart(); stockageOk = false; }
   if (!S.reglages) S.reglages = depart().reglages;
-  // v6 : le bocal compte l'alcool seulement. On ne change que les réglages de départ jamais touchés.
-  if (!S.migAlcool) {
-    const R = S.reglages;
-    if (R.repere === 100 && R.catsBocal.length === 1 && R.catsBocal[0] === 'bar') { R.catsBocal = ['alcool']; R.repere = 50; }
-    S.migAlcool = true;
-  }
-  // v8 : le bouton Clope (une cigarette fumée, déjà payée avec le paquet)
-  if (!S.migClope) {
-    const t = S.cats.find(c => c.id === 'tabac');
-    if (t && !t.articles.some(a => a.clope)) t.articles.splice(1, 0, art('clope', 'Clope', { clope: true, prix: 0 }));
-    S.migClope = true;
-  }
-  // v12 : l'onglet s'appelle « Au bar ou au café » (seulement s'il n'a pas été renommé à la main)
-  const cb = S.cats.find(c => c.id === 'bar'); if (cb && cb.nom === 'Au bar ou dehors') cb.nom = 'Au bar ou au café';
-  if (!S.migAlcool2) { const R = S.reglages; if (R.catsBocal.length === 1 && R.catsBocal[0] === 'bar') R.catsBocal = ['alcool']; S.migAlcool2 = true; }
-  // v9 : les récompenses
-  if (!S.migRecomp) {
-    S.bons = S.bons || []; S.fetes = S.fetes || [];
-    [{ nom: 'soin pour les cheveux', g: 'm', prix: 20 }, { nom: 'tee-shirt', g: 'm', prix: 25 }].forEach(v => { if (!S.reglages.envies.some(x => x.nom === v.nom)) S.reglages.envies.push(v); });
-    // les semaines déjà passées ne déclenchent pas de confettis rétroactifs
-    S.fetes = S.fetes.concat(semainesLibres(S.entrees, cleJour(Date.now())));
-    S.migRecomp = true;
+  if (!S.reglages.envies) S.reglages.envies = ENVIES.map(e => Object.assign({}, e));
+  // v13 : la version simple. Une seule liste (bière, tarte flambée, bretzel, vin, café, soft, paquet de clopes).
+  // Rien n'est effacé : les anciens articles sont seulement masqués, les anciennes saisies restent dans le bilan.
+  if (!S.migV13) {
+    S.cats.forEach(c => { if (['autrement', 'maison', 'courses'].includes(c.id)) c.cache = true; });
+    const bar = S.cats.find(c => c.id === 'bar');
+    if (bar) {
+      bar.cache = false;
+      if (!bar.articles.some(a => a.id === 'vin')) bar.articles.push(art('vin', 'Vin', { alcool: true }));
+      bar.articles.forEach(a => { if (a.id === 'autrebar') a.cache = true; if (a.id === 'soft' && a.nom === 'Soft ou sans alcool') a.nom = 'Soft'; });
+      bar.articles.sort((x, y) => (ORDRE_BAR.indexOf(x.id) + 1 || 99) - (ORDRE_BAR.indexOf(y.id) + 1 || 99));
+    }
+    const tab = S.cats.find(c => c.id === 'tabac');
+    if (tab) {
+      tab.cache = false;
+      tab.articles.forEach(a => { if (a.id === 'clope' || a.id === 'jeux') a.cache = true; if (a.id === 'paquet' && a.nom === 'Paquet') a.nom = 'Paquet de clopes'; });
+    }
+    S.reglages.catsBocal = ['alcool'];
+    S.migV13 = true;
   }
 }
 function sauver() {
@@ -467,7 +460,10 @@ function dateCourte(k) { const d = dateDeCle(k); return JOURS[d.getDay()] + ' ' 
 function heure(ts) { const d = new Date(ts); return deux(d.getHours()) + ':' + deux(d.getMinutes()); }
 function cat(id) { return S.cats.find(c => c.id === id); }
 function article(cid, aid) { const c = cat(cid); return c && c.articles.find(a => a.id === aid); }
-function nomCB() { return (S.reglages.nomCB || 'CB Attos').trim() || 'CB Attos'; }
+// la liste de saisie : tous les articles visibles, dans l'ordre, sans onglets
+function liste() { const l = []; S.cats.filter(c => !c.cache).forEach(c => c.articles.filter(a => !a.cache).forEach(a => l.push({ c, a }))); return l; }
+const CB_ATTOS = 'CB Attos', CB_AURORE = 'CB Aurore';
+function payeur(e) { return e.cb ? CB_ATTOS : e.carte ? CB_AURORE : e.esp ? 'espèces' : ''; }
 function verresMots(n) { return n === 0 ? 'aucun verre' : nombre(n, 'm') + (n > 1 ? ' verres' : ' verre'); }
 function bigNum(x) { const e = Math.round(x); const exact = Math.abs(x - e) < 0.005; return (exact ? String(e).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') : x.toFixed(2).replace('.', ',')) + '<i>€</i>'; }
 let toastT;
@@ -479,7 +475,7 @@ $('#voile').addEventListener('click', e => { if (e.target.id === 'voile') fermer
 /* ---------- le bocal ---------- */
 const CORPS = 'M64 40 C34 44 24 58 24 86 V262 C24 280 36 290 54 290 H136 C154 290 166 280 166 262 V86 C166 58 156 44 126 40 Z';
 let nb = 0;
-function bocalSVG(montant, repere, mini, deco) {
+function bocalSVG(montant, repere, mini) {
   nb++;
   const haut = 70, bas = 290, plage = bas - haut;
   const echelle = repere > 0 ? Math.max(repere * 1.25, montant * 1.04) : Math.max(montant * 1.25, 40);
@@ -494,11 +490,10 @@ function bocalSVG(montant, repere, mini, deco) {
    <defs><clipPath id="c${nb}"><path d="${CORPS}"/></clipPath>
    <linearGradient id="s${nb}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#efdfbb"/><stop offset="1" stop-color="#cdb078"/></linearGradient>
    <pattern id="g${nb}" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".8" fill="#9c7f4c" opacity=".45"/><circle cx="4.5" cy="4" r=".6" fill="#fff" opacity=".45"/></pattern></defs>
-   <g clip-path="url(#c${nb})"><g class="sable" ${vide} style="transform:translateY(${decal}px)" data-final="0">
+   <g clip-path="url(#c${nb})"><g class="sable" ${vide} style="transform:translateY(${decal}px)">
     <path d="${vague(niveau)} V300 H0Z" fill="url(#s${nb})"/>${corail}
     ${mini ? '' : `<path d="${vague(niveau)} V300 H0Z" fill="url(#g${nb})"/>`}
    </g></g>
-   ${!mini && deco ? `<g clip-path="url(#c${nb})">${decoBocal(deco)}</g>` : ''}
    ${yRep !== null && !mini ? `<line x1="26" y1="${yRep}" x2="164" y2="${yRep}" stroke="#f7ead2" stroke-width="1.4" stroke-dasharray="5 4" opacity=".75"/>
    <text x="172" y="${yRep - 2}" fill="#8ea1bf" font-family="Work Sans,sans-serif" font-size="13">repère</text>
    <text x="172" y="${yRep + 12}" fill="#8ea1bf" font-family="Work Sans,sans-serif" font-size="13">${euros(repere, true)}</text>` : ''}
@@ -508,31 +503,14 @@ function bocalSVG(montant, repere, mini, deco) {
    <path d="M64 26 V40 M126 26 V40" stroke="#f7ead2" stroke-width="${sw}"/>
   </svg>`;
 }
-function decoBocal(d) {
-  // positions stables : le même coquillage reste au même endroit d'une ouverture à l'autre
-  const COUL = ['#f7ead2', '#e9b7a6', '#9fc9b9', '#f3d9a4'];
-  let h = '';
-  for (let i = 0; i < Math.min(d.coquillages, 40); i++) {
-    const x = 42 + ((i * 37) % 104), y = 284 - ((i * 23) % 6) * 4 - Math.floor(i / 10) * 7, r = ((i * 47) % 50) - 25;
-    h += `<g transform="translate(${x} ${y}) rotate(${r})"><g class="coq" style="animation-delay:${1.1 + i * 0.06}s"><path d="M-6 0 Q0 -11 6 0 Z" fill="${COUL[i % 4]}"/><path d="M0 0 L0 -8 M-3 0 L-1.5 -7 M3 0 L1.5 -7" stroke="#0f1d33" stroke-opacity=".25" stroke-width=".8"/></g></g>`;
-  }
-  for (let i = 0; i < d.etoiles; i++) {
-    const x = 60 + ((i * 41) % 70), y = 262 - i * 6;
-    h += `<g transform="translate(${x} ${y}) scale(1.6)"><path class="coq" style="animation-delay:${1.6 + i * 0.2}s" d="M0 -6 L1.8 -1.8 6 -1.2 2.8 1.8 3.6 6 0 3.8 -3.6 6 -2.8 1.8 -6 -1.2 -1.8 -1.8Z" fill="#e98a6b"/></g>`;
-  }
-  return h;
-}
 function animerSable(root) {
   requestAnimationFrame(() => requestAnimationFrame(() => root.querySelectorAll('.sable').forEach(g => g.style.transform = 'translateY(0)')));
 }
-function depenseBocal(pred) {
-  const cs = S.reglages.catsBocal;
-  // « alcool » = tous les articles marqués alcool, où qu'ils soient (bières, vin chaud...), sans les cafés ni les bretzels
-  return resume(S.entrees, e => pred(e) && ((cs.includes('alcool') && e.alcool) || cs.includes(e.cat)), S.reglages.cigParPaquet).total;
-}
+// le bocal se remplit avec l'argent de l'alcool seulement
+function depenseAlcool(pred) { return resume(S.entrees, e => pred(e) && e.alcool, S.reglages.cigParPaquet).total; }
 
 /* ---------- saisie ---------- */
-let catCourante = 'bar', derniere = null;
+let derniere = null;
 let jourSaisie = null; // null = aujourd'hui ; sinon la clé d'un jour passé
 function heurePour(k) {
   const n = S.entrees.filter(e => cleJour(e.t) === k).length;
@@ -540,25 +518,23 @@ function heurePour(k) {
   return d.getTime();
 }
 function ajouter(c, a, prix, opts) {
-  const e = { id: uid(), t: jourSaisie ? heurePour(jourSaisie) : Date.now(), cat: c.id, art: a.id, nom: a.nom, prix: arr(prix || 0), alcool: !!a.alcool, std: a.std || 1, paquet: !!a.paquet, clope: !!a.clope, offerte: false, carte: false, cb: false };
+  const e = { id: uid(), t: jourSaisie ? heurePour(jourSaisie) : Date.now(), cat: c.id, art: a.id, nom: a.nom, prix: arr(prix || 0), alcool: !!a.alcool, std: a.std || 1, paquet: !!a.paquet, carte: false, cb: false };
   Object.assign(e, opts || {});
-  if (e.offerte) e.prix = 0;
   S.entrees.push(e);
-  if (!e.offerte) memoriserPrix(a, e.prix);
+  memoriserPrix(a, e.prix);
   derniere = e.id;
   sauver();
   return e;
 }
 function memoriserPrix(a, p) {
-  if (a.alcool && p === 0 && a.prix !== 0) return;
+  if (!(p > 0)) return;
   a.prix = p;
   a.recents = [p].concat((a.recents || []).filter(x => x !== p)).slice(0, 3);
 }
-function toucherArticle(a) {
-  const c = cat(catCourante);
+function toucherArticle(c, a) {
   if (a.demander || a.prix === null) return pave(c, a);
   ajouter(c, a, a.prix);
-  rendreSaisie(a.id);
+  rendreSaisie(c.id + '|' + a.id);
 }
 function rendreSaisie(flashId) {
   const vrai = aujourdhui();
@@ -568,7 +544,7 @@ function rendreSaisie(flashId) {
   const motJour = !jourSaisie ? "aujourd'hui" : auj === hier ? 'hier' : 'ce jour-là';
   const r = resume(S.entrees, e => e.jour === auj, S.reglages.cigParPaquet);
   const enAlcool = resume(S.entrees, e => e.jour === auj && e.alcool, S.reglages.cigParPaquet).total;
-  const autres = arr(r.total - enAlcool - (r.parCat.courses ? r.parCat.courses.total : 0));
+  const autres = arr(r.total - enAlcool);
   $('#t-date').textContent = (!jourSaisie ? "Aujourd'hui" : auj === hier ? 'Hier' : 'Le') + ' · ' + dateCourte(auj);
   $('#j-suiv').disabled = !jourSaisie;
   $('#j-prec').disabled = auj <= ajouterJours(vrai, -60);
@@ -576,23 +552,18 @@ function rendreSaisie(flashId) {
   $('#passe').innerHTML = jourSaisie ? `<div class="passe"><span>Tu ajoutes pour <b>${auj === hier ? 'hier' : 'le'} ${dateCourte(auj)}</b></span><button id="retour-auj">Revenir à aujourd'hui</button></div>` : '';
   if (jourSaisie) $('#retour-auj').onclick = () => { jourSaisie = null; derniere = null; rendreSaisie(); };
   $('#t-total').innerHTML = bigNum(enAlcool);
-  $('#t-verres').textContent = verresMots(r.verres) + (r.clopes ? ' · ' + r.clopes + (r.clopes > 1 ? ' cigarettes' : ' cigarette') : '');
-  $('#t-courses').textContent = [autres > 0 ? '+ ' + euros(autres) + ' hors alcool' : '', r.parCat.courses ? '+ ' + euros(r.parCat.courses.total) + ' de courses' : ''].filter(Boolean).join(' · ');
-  const ep = epargne(S.entrees, S.bons, vrai);
-  $('#t-epargne').textContent = ep > 0 ? euros(ep, true) + ' mis de côté' : '';
+  $('#t-verres').textContent = 'en alcool · ' + verresMots(r.verres);
+  $('#t-courses').textContent = autres > 0 ? '+ ' + euros(autres) + ' le reste (café, à manger, clopes)' : '';
   const ym = auj.slice(0, 7);
-  $('#mini').innerHTML = bocalSVG(depenseBocal(e => e.jour.startsWith(ym)), S.reglages.repere, true);
-  $('#intro').innerHTML = S.intro ? `<div class="intro"><b>Le Bocal</b> garde la trace de ce que tu dépenses au bar, au tabac et en courses, et de ce que tu consommes. Un toucher par article. Rien ne sonne, et tes données restent sur ce téléphone.<br><button id="intro-ok">Commencer</button></div>` : '';
+  $('#mini').innerHTML = bocalSVG(depenseAlcool(e => e.jour.startsWith(ym)), S.reglages.repere, true);
+  $('#intro').innerHTML = S.intro ? `<div class="intro"><b>Le Bocal</b> note ce que tu dépenses quand tu sors : bières, vin, café, tartes flambées, bretzels, clopes. Un toucher par article, au dernier prix payé. Rien ne sonne, et tes données restent sur ce téléphone.<br><button id="intro-ok">Commencer</button></div>` : '';
   if (S.intro) $('#intro-ok').onclick = () => { S.intro = false; sauver(); rendreSaisie(); };
-  const cats = S.cats.filter(c => !c.cache);
-  if (!cats.find(c => c.id === catCourante)) catCourante = cats[0] ? cats[0].id : null;
-  $('#cats').innerHTML = cats.map(c => `<button data-c="${c.id}" class="${c.id === catCourante ? 'on' : ''}">${esc(c.nom)}</button>`).join('');
-  const c = cat(catCourante);
-  $('#items').innerHTML = c ? c.articles.filter(a => !a.cache).map(a => {
-    const q = r.parCat[c.id] && r.parCat[c.id].articles[a.nom] ? r.parCat[c.id].articles[a.nom].qte : 0;
-    const p = a.demander || a.prix === null ? `<span class="p ask">${a.prix === null || a.demander ? 'montant' : ''}</span>` : `<span class="p">${euros(a.prix)}</span>`;
-    return `<button class="item${a.id === flashId ? ' flash' : ''}" data-a="${a.id}"><span class="n">${esc(a.nom)}${q ? `<small>${q} ${motJour}</small>` : ''}</span>${p}</button>`;
-  }).join('') : '';
+  $('#items').innerHTML = liste().map(({ c, a }) => {
+    const q = S.entrees.filter(e => cleJour(e.t) === auj && e.cat === c.id && e.art === a.id).reduce((x, e) => x + (e.qte || 1), 0);
+    const id = c.id + '|' + a.id;
+    const p = a.demander || a.prix === null ? `<span class="p ask">prix ?</span>` : `<span class="p">${euros(a.prix)}</span>`;
+    return `<button class="item${id === flashId ? ' flash' : ''}" data-a="${id}"><span class="n">${esc(a.nom)}${q ? `<small>${q} ${motJour}</small>` : ''}</span>${p}</button>`;
+  }).join('');
   if (flashId) setTimeout(() => { const el = document.querySelector('.item.flash'); if (el) el.classList.remove('flash'); }, 450);
   rendreDerniere();
   rendreJour(auj);
@@ -602,32 +573,27 @@ function rendreDerniere() {
   if (!e) { $('#derniere').innerHTML = ''; return; }
   const a = article(e.cat, e.art);
   const recents = a ? (a.recents || []) : [];
-  if (e.clope) { $('#derniere').innerHTML = `<div class="derniere"><div class="q"><span>Ajouté : <b>une cigarette</b></span><span>déjà payée</span></div><div class="chips"><button class="chip x" data-annul="1">annuler</button></div></div>`; return; }
-  $('#derniere').innerHTML = `<div class="derniere"><div class="q"><span>Ajouté : <b>${esc(e.nom)}</b></span><span>${e.offerte ? 'offert' : euros(e.prix)}</span></div>
-   <div class="chips">${recents.map(p => `<button class="chip${!e.offerte && p === e.prix ? ' on' : ''}" data-p="${p}">${euros(p).replace(' €', '')}</button>`).join('')}
+  $('#derniere').innerHTML = `<div class="derniere"><div class="q"><span>Ajouté : <b>${esc(e.nom)}</b></span><span>${euros(e.prix)}</span></div>
+   <div class="chips">${recents.map(p => `<button class="chip${p === e.prix ? ' on' : ''}" data-p="${p}">${euros(p).replace(' €', '')}</button>`).join('')}
    <button class="chip" data-autre="1">autre prix</button>
-   <button class="chip t${e.cb ? ' on' : ''}" data-cb="1">${esc(nomCB())}</button>
-   <button class="chip t${e.esp ? ' on' : ''}" data-esp="1">espèces</button>
-   <button class="chip t${e.carte ? ' on' : ''}" data-carte="1">ma carte</button>
+   <button class="chip t${e.cb ? ' on' : ''}" data-cb="1">${CB_ATTOS}</button>
+   <button class="chip t${e.carte ? ' on' : ''}" data-carte="1">${CB_AURORE}</button>
    <button class="chip x" data-annul="1">annuler</button></div></div>`;
 }
 function rendreJour(auj) {
   const l = S.entrees.filter(e => cleJour(e.t) === auj).sort((a, b) => b.t - a.t);
-  $('#jour').innerHTML = l.length ? l.map(e => `<button class="ligne" data-e="${e.id}"><span class="h">${heure(e.t)}</span><span class="m">${esc(e.nom)}${e.offerte ? '<em>offert</em>' : ''}${e.carte ? '<em>ma carte</em>' : ''}${e.cb ? '<em>' + esc(nomCB()) + '</em>' : ''}${e.esp ? '<em>espèces</em>' : ''}</span><span class="v">${e.offerte ? '0 €' : euros(e.prix)}</span></button>`).join('') : '<div class="vide">Rien pour l\'instant.</div>';
+  $('#jour').innerHTML = l.length ? l.map(e => `<button class="ligne" data-e="${e.id}"><span class="h">${heure(e.t)}</span><span class="m">${esc(e.nom)}${payeur(e) ? '<em>' + payeur(e) + '</em>' : ''}</span><span class="v">${euros(e.prix)}</span></button>`).join('') : '<div class="vide">Rien pour l\'instant.</div>';
 }
 $('#j-prec').onclick = () => { jourSaisie = ajouterJours(jourSaisie || aujourdhui(), -1); derniere = null; rendreSaisie(); };
 $('#j-suiv').onclick = () => { if (!jourSaisie) return; const k = ajouterJours(jourSaisie, 1); jourSaisie = k >= aujourdhui() ? null : k; derniere = null; rendreSaisie(); };
-$('#cats').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (!b) return; catCourante = b.dataset.c; derniere = null; rendreSaisie(); });
-$('#items').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; const a = article(catCourante, b.dataset.a); if (a) toucherArticle(a); });
+$('#items').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; const [ci, ai] = b.dataset.a.split('|'); const c = cat(ci), a = article(ci, ai); if (c && a) toucherArticle(c, a); });
 $('#derniere').addEventListener('click', ev => {
   const b = ev.target.closest('button'); if (!b) return;
   const e = S.entrees.find(x => x.id === derniere); if (!e) return;
   const a = article(e.cat, e.art);
-  if (b.dataset.p !== undefined) { e.prix = Number(b.dataset.p); e.offerte = false; if (a) memoriserPrix(a, e.prix); }
-  else if (b.dataset.off) { e.offerte = !e.offerte; if (e.offerte) { e.prixAvant = e.prix; e.prix = 0; } else { e.prix = e.prixAvant || (a && a.prix) || 0; } }
-  else if (b.dataset.carte) { e.carte = !e.carte; if (e.carte) { e.cb = false; e.esp = false; } }
+  if (b.dataset.p !== undefined) { e.prix = Number(b.dataset.p); if (a) memoriserPrix(a, e.prix); }
   else if (b.dataset.cb) { e.cb = !e.cb; if (e.cb) { e.carte = false; e.esp = false; } }
-  else if (b.dataset.esp) { e.esp = !e.esp; if (e.esp) { e.carte = false; e.cb = false; } }
+  else if (b.dataset.carte) { e.carte = !e.carte; if (e.carte) { e.cb = false; e.esp = false; } }
   else if (b.dataset.autre) { return editer(e); }
   else if (b.dataset.annul) { S.entrees = S.entrees.filter(x => x.id !== e.id); derniere = null; toast('Saisie annulée'); }
   sauver(); rendreSaisie();
@@ -637,66 +603,62 @@ $('#jour').addEventListener('click', ev => { const b = ev.target.closest('[data-
 /* pavé de montant : nouvelle saisie ou correction */
 let pv = null;
 function pave(c, a) {
-  pv = { c, a, txt: a.prix ? String(a.prix).replace('.', ',') : '', offerte: false, carte: false, cb: false, esp: false, e: null };
+  pv = { c, a, txt: a.prix ? String(a.prix).replace('.', ',') : '', carte: false, cb: false, e: null };
   dessinerPave();
 }
 function editer(e) {
   const c = cat(e.cat) || { id: e.cat, nom: '' };
   const a = article(e.cat, e.art) || { id: e.art, nom: e.nom, recents: [], alcool: e.alcool, prix: e.prix };
-  pv = { c, a, txt: e.offerte ? '' : String(e.prix).replace('.', ','), offerte: !!e.offerte, carte: !!e.carte, cb: !!e.cb, esp: !!e.esp, e };
+  pv = { c, a, txt: String(e.prix).replace('.', ','), carte: !!e.carte, cb: !!e.cb, e };
   dessinerPave();
 }
 function valeurPave() { const v = parseFloat((pv.txt || '0').replace(',', '.')); return isNaN(v) ? 0 : v; }
 function dessinerPave() {
   const { a, e } = pv;
   const rec = (a.recents || []);
-  feuille(`<h4>${esc(a.nom)}</h4><div class="sous">${e ? 'Saisie de ' + heure(e.t) + ', ' + dateCourte(cleJour(e.t)) : esc(pv.c.nom)}</div>
-   <div class="ecran">${pv.offerte ? 'offert' : (pv.txt || '0') + '<i>€</i>'}</div>
+  feuille(`<h4>${esc(a.nom)}</h4><div class="sous">${e ? 'Saisie de ' + heure(e.t) + ', ' + dateCourte(cleJour(e.t)) : 'Le prix payé'}</div>
+   <div class="ecran">${(pv.txt || '0')}<i>€</i></div>
    ${rec.length ? `<div class="chips" style="justify-content:center">${rec.map(p => `<button class="chip" data-p="${p}">${euros(p)}</button>`).join('')}</div>` : ''}
    <div class="clavier">${['1', '2', '3', '4', '5', '6', '7', '8', '9', ',', '0', '⌫'].map(k => `<button data-k="${k}">${k}</button>`).join('')}</div>
    <div class="chips" style="justify-content:center;margin-top:14px">
-    <button class="chip t${pv.cb ? ' on' : ''}" data-cb="1">payé par ${esc(nomCB())}</button>
-    <button class="chip t${pv.esp ? ' on' : ''}" data-esp="1">espèces</button>
-    <button class="chip t${pv.carte ? ' on' : ''}" data-carte="1">payé avec ma carte</button></div>
+    <button class="chip t${pv.cb ? ' on' : ''}" data-cb="1">${CB_ATTOS}</button>
+    <button class="chip t${pv.carte ? ' on' : ''}" data-carte="1">${CB_AURORE}</button></div>
    <div class="actions">${e ? '<button class="btn danger" data-sup="1">Supprimer</button>' : '<button class="btn discret" data-x="1">Fermer</button>'}<button class="btn plein" data-ok="1">${e ? 'Corriger' : 'Ajouter'}</button></div>`);
 }
 $('#feuille').addEventListener('click', ev => {
   if (!pv) return;
   const b = ev.target.closest('button'); if (!b) return;
   if (b.dataset.k) {
-    const k = b.dataset.k; pv.offerte = false;
+    const k = b.dataset.k;
     if (k === '⌫') pv.txt = pv.txt.slice(0, -1);
     else if (k === ',') { if (!pv.txt.includes(',')) pv.txt = (pv.txt || '0') + ','; }
     else if (!/,\d\d$/.test(pv.txt) && pv.txt.length < 7) pv.txt = (pv.txt === '0' ? '' : pv.txt) + k;
-  } else if (b.dataset.p) { pv.txt = String(b.dataset.p).replace('.', ','); pv.offerte = false; }
-  else if (b.dataset.off) pv.offerte = !pv.offerte;
-  else if (b.dataset.carte) { pv.carte = !pv.carte; if (pv.carte) { pv.cb = false; pv.esp = false; } }
-  else if (b.dataset.cb) { pv.cb = !pv.cb; if (pv.cb) { pv.carte = false; pv.esp = false; } }
-  else if (b.dataset.esp) { pv.esp = !pv.esp; if (pv.esp) { pv.carte = false; pv.cb = false; } }
+  } else if (b.dataset.p) { pv.txt = String(b.dataset.p).replace('.', ','); }
+  else if (b.dataset.cb) { pv.cb = !pv.cb; if (pv.cb) pv.carte = false; }
+  else if (b.dataset.carte) { pv.carte = !pv.carte; if (pv.carte) pv.cb = false; }
   else if (b.dataset.x) { pv = null; return fermer(); }
   else if (b.dataset.sup) { S.entrees = S.entrees.filter(x => x.id !== pv.e.id); if (derniere === pv.e.id) derniere = null; pv = null; sauver(); fermer(); toast('Saisie supprimée'); return rendreTout(); }
   else if (b.dataset.ok) {
     const v = valeurPave();
+    if (v <= 0) { toast('Indique un prix'); return; }
     if (pv.e) {
-      pv.e.prix = pv.offerte ? 0 : arr(v); pv.e.offerte = pv.offerte; pv.e.carte = pv.carte; pv.e.cb = pv.cb; pv.e.esp = pv.esp;
-      const a = article(pv.e.cat, pv.e.art); if (a && !pv.offerte) memoriserPrix(a, pv.e.prix);
+      pv.e.prix = arr(v); pv.e.carte = pv.carte; pv.e.cb = pv.cb; if (pv.carte || pv.cb) pv.e.esp = false;
+      const a = article(pv.e.cat, pv.e.art); if (a) memoriserPrix(a, pv.e.prix);
       sauver(); toast('Corrigé');
     } else {
-      if (!pv.offerte && v <= 0 && !(pv.a.alcool)) { toast('Indique un montant'); return; }
-      ajouter(pv.c, pv.a, v, { offerte: pv.offerte, carte: pv.carte, cb: pv.cb, esp: pv.esp });
+      ajouter(pv.c, pv.a, v, { carte: pv.carte, cb: pv.cb });
       toast(pv.a.nom + ' ajouté');
     }
-    const flash = pv.e ? null : pv.a.id;
+    const flash = pv.e ? null : pv.c.id + '|' + pv.a.id;
     pv = null; fermer(); return rendreTout(flash);
   } else return;
   dessinerPave();
 });
 
-/* ---------- bilan ---------- */
+/* ---------- bilan : la semaine ou le mois ---------- */
 let vue = { k: 'mois', ref: null };
 function bornes() {
   const ref = vue.ref || aujourdhui();
-  if (vue.k === 'jour') return { pred: e => e.jour === ref, titre: dateCourte(ref), prec: ajouterJours(ref, -1), suiv: ajouterJours(ref, 1), ref };
   if (vue.k === 'semaine') { const l = cleSemaine(ref), f = ajouterJours(l, 6); return { pred: e => e.jour >= l && e.jour <= f, titre: 'semaine du ' + dateDeCle(l).getDate() + ' ' + MOIS[dateDeCle(l).getMonth()], prec: ajouterJours(l, -7), suiv: ajouterJours(l, 7), ref: f }; }
   const ym = ref.slice(0, 7), d = dateDeCle(ym + '-15');
   const p = new Date(d); p.setMonth(p.getMonth() - 1); const s = new Date(d); s.setMonth(s.getMonth() + 1);
@@ -706,106 +668,40 @@ let envieIdx = 0;
 function rendreBilan() {
   const B = bornes(), R = S.reglages, auj = aujourdhui();
   document.querySelectorAll('#b-tabs button').forEach(b => b.classList.toggle('on', b.dataset.k === vue.k));
-  $('#b-suiv').disabled = B.suiv > auj && vue.k !== 'mois' ? true : (vue.k === 'mois' && B.suiv.slice(0, 7) > auj.slice(0, 7));
-  const r = resume(S.entrees, B.pred, R.cigParPaquet);
-  const noms = R.catsBocal.map(id => id === 'alcool' ? "en alcool" : cat(id) ? cat(id).nom.toLowerCase() : null).filter(Boolean);
-  const dep = depenseBocal(B.pred);
-  const repere = vue.k === 'mois' ? R.repere : vue.k === 'semaine' ? (R.repere ? Math.round(R.repere * 12 / 52) : 0) : 0;
-  let h = `<div class="tete"><div class="lab">${esc(B.titre)}, ${esc(noms.join(' et ') || 'rien de choisi')}</div><div class="num">${bigNum(dep)}</div>
+  $('#b-suiv').disabled = vue.k === 'mois' ? B.suiv.slice(0, 7) > auj.slice(0, 7) : B.suiv > auj;
+  const dansPeriode = e => B.pred(Object.assign({}, e, { jour: cleJour(e.t) }));
+  const dep = depenseAlcool(B.pred);
+  const repere = vue.k === 'mois' ? R.repere : (R.repere ? Math.round(R.repere * 12 / 52) : 0);
+  let h = `<div class="tete"><div class="lab">${esc(B.titre)}, en alcool</div><div class="num">${bigNum(dep)}</div>
     ${repere > 0 && dep > repere ? `<div class="cap">repère passé de ${euros(dep - repere, true)}</div>` : ''}</div>`;
-  let deco = null;
-  if (vue.k === 'mois') deco = { coquillages: soirsLibres(S.entrees, auj).filter(k => k.startsWith(B.ym)).length, etoiles: semainesLibres(S.entrees, auj).filter(l => ajouterJours(l, 6).startsWith(B.ym)).length };
-  if (vue.k !== 'jour') h += `<div class="bocal-wrap">${bocalSVG(dep, repere, false, deco)}</div>`;
-  const env = choisirEnvies(dep, R.envies);
-  if (env.length) { const v = env[envieIdx % env.length]; h += `<div class="envie" id="envie">${esc(phraseEnvie(dep, v)).replace(/c&#39;est (.*)\.$/, "c'est <b>$1</b>.")}</div>`; }
-  const libresTous = soirsLibres(S.entrees, auj);
-  if (libresTous.length) {
-    const ep = epargne(S.entrees, S.bons, auj), ps = prixSoiree(S.entrees);
-    const estim = Object.keys(S.entrees.filter(e => e.alcool).reduce((o, e) => (o[cleJour(e.t)] = 1, o), {})).length < 3;
-    h += `<div class="tirelire"><div class="lab" style="color:var(--sage)">Ma tirelire</div><div class="m">${bigNum(Math.round(ep))}</div><p>${libresTous.length} soir${libresTous.length > 1 ? 's' : ''} libre${libresTous.length > 1 ? 's' : ''}, à ${euros(ps, true)} la soirée${estim ? ' (une estimation, en attendant tes vraies soirées)' : ' (le prix moyen de tes soirées avec un verre)'}. Chaque soir libre dépose un coquillage dans le bocal.</p></div>`;
-  }
-  h += `<div class="stats"><div><b>${r.bieres}</b>bière${r.bieres > 1 ? 's' : ''}</div><div><b>${r.verres}</b>verre${r.verres > 1 ? 's' : ''} d'alcool</div>${vue.k !== 'jour' ? `<div><b>${r.soirsAlcool}</b>soir${r.soirsAlcool > 1 ? 's' : ''} avec un verre</div>` : ''}<div><b>${r.cigarettes ? (r.estime ? '~' : '') + r.cigarettes : 0}</b>cigarette${r.cigarettes > 1 ? 's' : ''}${r.estime && r.cigarettes ? ' (estimées)' : ''}</div></div>`;
-  // poste par poste : ce que coûte chaque article consommé (hors courses), du plus cher au moins cher
-  const postes = [];
-  for (const c of S.cats) {
-    if (c.id === 'courses' || !r.parCat[c.id]) continue;
-    for (const [n, v] of Object.entries(r.parCat[c.id].articles)) {
-      const a = c.articles.find(x => x.nom === n);
-      postes.push({ n, qte: v.qte, total: v.total, alcool: a ? a.alcool : false });
-    }
-  }
-  for (let i = postes.length - 1; i >= 0; i--) if (postes[i].total <= 0) postes.splice(i, 1);
-  postes.sort((x, y) => y.total - x.total || y.qte - x.qte);
-  if (postes.length) {
-    const maxP = Math.max(...postes.map(p => p.total), 1);
-    h += `<div class="bloc"><h3>Poste par poste</h3>${postes.map(p => `<div class="poste"><div class="pl"><span class="pn">${esc(p.n)} <small>× ${p.qte}</small></span><span class="pv">${euros(p.total)}</span></div><div class="pb"><i style="width:${Math.max(2, Math.round(p.total / maxP * 100))}%;background:${p.alcool ? 'var(--amber)' : 'var(--sand1)'}"></i></div></div>`).join('')}</div>`;
-  }
-  if (r.paquets) h += `<div class="bloc"><div class="pas">${r.paquets} paquet${r.paquets > 1 ? 's' : ''}, ${euros(r.prixPaquets)}${r.clopes ? ', ' + r.clopes + ' cigarette' + (r.clopes > 1 ? 's' : '') + ' fumée' + (r.clopes > 1 ? 's' : '') : ''}. <b>Une cigarette coûte ${euros(r.prixClope)}.</b></div></div>`;
-  // où part l'argent : chaque famille à part, l'alcool d'abord, jamais mélangé aux courses
-  const somme = f => arr(S.entrees.filter(e => f(e) && B.pred(Object.assign({}, e, { jour: cleJour(e.t) }))).reduce((x, e) => x + (e.prix || 0), 0));
-  const detail = f => { const o = {}; S.entrees.filter(e => f(e) && B.pred(Object.assign({}, e, { jour: cleJour(e.t) }))).forEach(e => { o[e.nom] = (o[e.nom] || 0) + (e.qte || 1); }); return Object.entries(o).sort((x, y) => y[1] - x[1]).map(([n, q]) => q + ' ' + (q > 1 ? pluriel(n.toLowerCase()) : n.toLowerCase())).join(' · '); };
-  const fams = [{ nom: 'En alcool', f: e => e.alcool, alc: true }];
-  S.cats.forEach(c => fams.push({ nom: c.id === 'bar' ? c.nom + ', sans alcool' : c.nom, f: e => e.cat === c.id && !e.alcool }));
-  const lignesF = fams.map(F => ({ F, v: somme(F.f), d: detail(F.f) })).filter(x => x.v > 0 || (x.F.alc && x.d));
-  h += `<div class="bloc"><h3>Où part l'argent</h3>`;
-  h += lignesF.length ? lignesF.map(x => `<div class="catl${x.F.alc ? ' alc' : ''}"><span class="k">${esc(x.F.nom)}<small>${esc(x.d)}</small></span><span class="v">${euros(x.v)}</span></div>`).join('') : '<div class="vide">Aucune saisie sur cette période.</div>';
-  if (lignesF.length > 1) h += `<div class="toutcompris">Tout compris : ${euros(r.total)}</div>`;
-  h += '</div>';
-  if (vue.k === 'jour') {
-    const l = S.entrees.filter(e => cleJour(e.t) === B.ref).sort((a, b) => a.t - b.t);
-    if (l.length) h += `<div class="bloc"><h3>Le fil de la journée</h3>${l.map(e => `<div class="ligne"><span class="h">${heure(e.t)}</span><span class="m">${esc(e.nom)}${e.offerte ? '<em>offert</em>' : ''}</span><span class="v">${euros(e.prix)}</span></div>`).join('')}</div>`;
-  }
-  if (vue.k === 'mois') h += calendrierHTML(B.ym, auj);
-  // un pas
+  h += `<div class="bocal-wrap">${bocalSVG(dep, repere, false)}</div>`;
+  // la rétrospective du mois : ce qu'on aurait pu faire avec cet argent
   if (vue.k === 'mois') {
-    const d = dateDeCle(B.ym + '-15'); d.setMonth(d.getMonth() - 1);
-    const ymP = cleDate(d).slice(0, 7);
-    const rp = resume(S.entrees, e => e.jour.startsWith(ymP), R.cigParPaquet);
-    const aut = r.parCat.autrement;
-    let pas = '';
-    if (rp.n) pas += `<b>${r.soirsAlcool}</b> soir${r.soirsAlcool > 1 ? 's' : ''} avec un verre, contre ${rp.soirsAlcool} en ${MOIS[d.getMonth()]}. `;
-    if (aut) pas += 'Sorties autrement : ' + Object.entries(aut.articles).map(([n, v]) => v.qte + ' ' + (v.qte > 1 ? pluriel(n.toLowerCase()) : n.toLowerCase())).join(', ') + '.';
-    if (pas) h += `<div class="bloc"><h3>Un pas après l'autre</h3><div class="pas">${pas}</div></div>`;
+    const env = choisirEnvies(dep, R.envies);
+    if (env.length) { const v = env[envieIdx % env.length]; h += `<div class="envie" id="envie">${esc(phraseEnvie(dep, v)).replace(/c&#39;est (.*)\.$/, "c'est <b>$1</b>.")}</div>`; }
   }
-  // ma semaine : les 7 soirs et les verres de la semaine, sans leçon
-  const refS = B.ref > auj ? auj : B.ref;
-  const s = santeSemaine(S.entrees, refS);
-  const lundi = cleSemaine(refS);
-  const debutS = S.entrees.length ? S.entrees.reduce((m, e) => { const j = cleJour(e.t); return j < m ? j : m; }, '9999') : auj;
-  const cal7 = {};
-  S.entrees.forEach(e => { if (e.alcool) { const j = cleJour(e.t); cal7[j] = true; } });
-  const jours7 = ['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((x, i) => {
-    const k = ajouterJours(lundi, i);
-    const cl = k > refS ? 'f' : k < debutS ? '' : cal7[k] ? 'v' : 's';
-    return `<div class="j7"><span class="pt ${cl}"></span><span>${x}</span></div>`;
-  }).join('');
-  const ronds = Array.from({ length: Math.max(10, s.std) }, (_, i) => `<i class="${i < Math.min(s.std, 10) ? 'f' : i < s.std ? 'x' : ''}"></i>`).join('');
-  h += `<div class="bloc"><h3>Ma semaine</h3><div class="sem7">${jours7}</div>
-   <div class="ronds">${ronds}</div>
-   <div class="pas"><b>${s.std}</b> verre${s.std > 1 ? 's' : ''} sur 10 cette semaine <button class="pq" id="pourquoi10">pourquoi 10 ?</button></div></div>`;
-  // ce que je m'offre
-  if ((S.bons || []).length) {
-    h += `<div class="bloc"><h3>Ce que je m'offre</h3>${S.bons.slice().reverse().map(b => {
-      const etat = auj < b.valable ? `<small>valable dès ${dateCourte(b.valable)}</small>` : b.offert ? `<small>offert le ${dateCourte(b.offert)}</small>` : '<small>à toi</small>';
-      const btn = auj >= b.valable && !b.offert ? `<button class="btn" data-bon="${b.id}">C'est fait</button>` : '';
-      return `<div class="bonl"><span class="k">${nombre(1, b.g)} ${esc(b.nom)} · ${euros(b.montant, true)}${etat}</span>${btn}</div>`;
-    }).join('')}</div>`;
-  }
-  // à rembourser
-  const parQui = f => arr(S.entrees.filter(e => f(e) && B.pred(Object.assign({}, e, { jour: cleJour(e.t) }))).reduce((x, e) => x + (e.prix || 0), 0));
-  const cbPer = parQui(e => e.cb), espPer = parQui(e => e.esp);
-  if (cbPer > 0 || espPer > 0) h += `<div class="bloc"><h3>Qui a payé</h3>${cbPer > 0 ? `<div class="catl"><span class="k">${esc(nomCB())}</span><span class="v">${euros(cbPer)}</span></div>` : ''}${espPer > 0 ? `<div class="catl"><span class="k">En espèces</span><span class="v">${euros(espPer)}</span></div>` : ''}</div>`;
-  const dus = S.entrees.filter(e => e.carte && !e.rembourse && !e.offerte);
-  if (dus.length) {
-    const tot = arr(dus.reduce((x, e) => x + e.prix, 0));
-    h += `<div class="bloc"><h3>Payé avec ma carte</h3><div class="pas">À me faire rembourser : <b>${euros(tot)}</b> (${dus.length} saisie${dus.length > 1 ? 's' : ''}).</div><div style="margin-top:10px"><button class="btn" id="rembourse">C'est remboursé</button></div></div>`;
-  }
+  // poste par poste : chaque article, combien et combien d'euros
+  const postes = {};
+  S.entrees.filter(e => e.cat !== 'courses' && dansPeriode(e)).forEach(e => {
+    const k = e.cat + '|' + e.art, a = article(e.cat, e.art);
+    const p = postes[k] || (postes[k] = { n: a ? a.nom : e.nom, qte: 0, total: 0, alcool: !!e.alcool, paquet: !!e.paquet });
+    p.qte += e.qte || 1; p.total += e.prix || 0;
+  });
+  const lp = Object.values(postes).filter(p => p.total > 0).sort((x, y) => y.total - x.total || y.qte - x.qte);
+  if (lp.length) {
+    const maxP = Math.max(...lp.map(p => p.total), 1);
+    const total = arr(lp.reduce((x, p) => x + p.total, 0));
+    h += `<div class="bloc"><h3>Poste par poste</h3>${lp.map(p => `<div class="poste"><div class="pl"><span class="pn">${esc(p.n)} <small>× ${p.qte}${p.paquet ? ' (≈ ' + p.qte * (R.cigParPaquet || 20) + ' clopes)' : ''}</small></span><span class="pv">${euros(arr(p.total))}</span></div><div class="pb"><i style="width:${Math.max(2, Math.round(p.total / maxP * 100))}%;background:${p.alcool ? 'var(--amber)' : 'var(--sand1)'}"></i></div></div>`).join('')}
+      <div class="toutcompris">Total ${vue.k === 'mois' ? 'du mois' : 'de la semaine'} : <b>${euros(total)}</b></div></div>`;
+  } else h += `<div class="bloc"><div class="vide">Aucune saisie sur cette période.</div></div>`;
+  if (vue.k === 'mois') h += calendrierHTML(B.ym, auj);
+  // qui a payé
+  const parQui = f => arr(S.entrees.filter(e => f(e) && dansPeriode(e)).reduce((x, e) => x + (e.prix || 0), 0));
+  const qui = [[CB_ATTOS, parQui(e => e.cb)], [CB_AURORE, parQui(e => e.carte)], ['En espèces', parQui(e => e.esp)]].filter(x => x[1] > 0);
+  if (qui.length) h += `<div class="bloc"><h3>Qui a payé</h3>${qui.map(([n, v]) => `<div class="catl"><span class="k">${n}</span><span class="v">${euros(v)}</span></div>`).join('')}</div>`;
   $('#bilan').innerHTML = h;
   animerSable($('#bilan'));
-  const p10 = $('#pourquoi10'); if (p10) p10.onclick = () => { pv = null; feuille(`<h4>Pourquoi 10 ?</h4><div class="pas" style="margin-top:12px">C'est le repère de Santé publique France pour garder un risque bas : <b>10 verres par semaine au plus</b>, pas plus de 2 dans la journée, et des soirs libres.<br><br>Un demi, c'est 1 verre. Une pinte, 2.</div><div class="actions"><button class="btn discret" onclick="fermer()">Fermer</button></div>`); };
-  document.querySelectorAll('[data-bon]').forEach(b => b.onclick = () => { const x = S.bons.find(y => y.id === b.dataset.bon); if (x) { x.offert = aujourdhui(); sauver(); toast('Profites-en'); rendreBilan(); } });
   const ev = $('#envie'); if (ev) ev.onclick = () => { envieIdx++; rendreBilan(); };
-  const rb = $('#rembourse'); if (rb) rb.onclick = () => { if (!confirm('Marquer ' + dus.length + ' saisie(s) comme remboursée(s) ?')) return; dus.forEach(e => e.rembourse = true); sauver(); rendreBilan(); };
 }
 function calendrierHTML(ym, auj) {
   const c = calendrier(S.entrees, ym);
@@ -827,51 +723,35 @@ function calendrierHTML(ym, auj) {
   }
   return `<div class="bloc"><h3>Le mois, soir après soir</h3><div class="cal">${g}</div><div class="leg"><span><i style="background:#f0a73a"></i>un verre : ${nVerre} soir${nVerre > 1 ? 's' : ''}</span><span><i style="background:var(--sage)"></i>libre : ${nLibre} soir${nLibre > 1 ? 's' : ''}</span></div></div>`;
 }
-$('#b-tabs').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b) return; vue.k = b.dataset.k; rendreBilan(); });
+$('#b-tabs').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b) return; vue.k = b.dataset.k; vue.ref = null; rendreBilan(); });
 $('#b-prec').onclick = () => { vue.ref = bornes().prec; envieIdx = 0; rendreBilan(); };
 $('#b-suiv').onclick = () => { const s = bornes().suiv, a = aujourdhui(); vue.ref = s > a ? a : s; envieIdx = 0; rendreBilan(); };
 
 /* ---------- réglages ---------- */
 function rendreReglages() {
   const R = S.reglages;
-  let h = `<div class="bloc"><h3>Mon repère</h3><p class="aide">Le trait sur le bocal. Facultatif : mets 0 pour ne pas en avoir. Il compte par mois ; sur une semaine, l'appli prend la part d'une semaine.</p>
-   <div class="champ"><label for="r-rep">Par mois</label><input type="number" id="r-rep" inputmode="decimal" min="0" value="${R.repere || 0}"></div>
-   <p class="aide">Ce qui remplit le bocal :</p>
-   <label class="check"><input type="checkbox" data-bc="alcool" ${R.catsBocal.includes('alcool') ? 'checked' : ''}>L'alcool seulement (bières, verres, partout)</label>
-   ${S.cats.map(c => `<label class="check"><input type="checkbox" data-bc="${c.id}" ${R.catsBocal.includes(c.id) ? 'checked' : ''}>${esc(c.nom)}</label>`).join('')}</div>`;
-  h += `<div class="bloc"><h3>Mes articles</h3><p class="aide">Touche un article pour changer son nom, son prix, ou dire s'il contient de l'alcool.</p>`;
-  for (const c of S.cats) {
-    h += `<div class="cath"><b>${esc(c.nom)}</b><span><button data-rc="${c.id}">renommer</button> · <button data-hc="${c.id}">${c.cache ? 'afficher' : 'masquer'}</button></span></div>`;
-    h += c.articles.map(a => `<button class="rl${a.cache ? ' cache' : ''}" data-ea="${c.id}|${a.id}"><span>${esc(a.nom)} ${a.alcool ? `<small>· alcool, ${a.std} verre${a.std > 1 ? 's' : ''} std</small>` : ''}${a.paquet ? '<small>· paquet</small>' : ''}</span><small>${a.demander ? 'montant à chaque fois' : a.prix === null ? 'prix au 1er toucher' : euros(a.prix)}</small></button>`).join('');
-    h += `<button class="ajout" data-aa="${c.id}">+ ajouter un article</button>`;
-  }
-  h += `<div style="margin-top:8px"><button class="ajout" id="add-cat">+ ajouter une catégorie</button></div></div>`;
-  h += `<div class="bloc"><h3>Ce qu'on pourrait faire à la place</h3><p class="aide">Les envies du bilan. Une phrase est tirée au hasard parmi celles que le montant permet.</p>
+  let h = `<div class="bloc"><h3>Mon repère</h3><p class="aide">Le trait sur le bocal : ce que tu veux dépenser au maximum en alcool par mois. Mets 0 pour ne pas en avoir.</p>
+   <div class="champ"><label for="r-rep">Par mois</label><input type="number" id="r-rep" inputmode="decimal" min="0" value="${R.repere || 0}"></div></div>`;
+  h += `<div class="bloc"><h3>Mes articles</h3><p class="aide">Touche un article pour changer son nom ou son prix.</p>`;
+  h += liste().map(({ c, a }) => `<button class="rl" data-ea="${c.id}|${a.id}"><span>${esc(a.nom)}${a.alcool ? ' <small>· alcool</small>' : ''}</span><small>${a.prix === null ? 'prix au 1er toucher' : euros(a.prix)}</small></button>`).join('');
+  h += `<button class="ajout" id="add-art">+ ajouter un article</button></div>`;
+  h += `<div class="bloc"><h3>Ce qu'on aurait pu faire avec</h3><p class="aide">Les envies de la rétrospective du mois.</p>
    ${R.envies.map((v, i) => `<button class="rl" data-ev="${i}"><span>${nombre(1, v.g)} ${esc(v.nom)}</span><small>${euros(v.prix, true)}</small></button>`).join('')}
    <button class="ajout" id="add-env">+ ajouter une envie</button></div>`;
-  h += `<div class="bloc"><h3>Qui a payé</h3><p class="aide">L'étiquette à côté de « ma carte ». Sur le téléphone d'Attos, mets par exemple « CB Aurore ».</p><div class="champ"><label for="r-cb">Nom</label><input id="r-cb" value="${esc(nomCB())}" style="width:160px"></div></div>`;
-  h += `<div class="bloc"><h3>Cigarettes</h3><div class="champ"><label for="r-cig">Cigarettes par paquet</label><input type="number" id="r-cig" min="1" value="${R.cigParPaquet}"></div></div>`;
-  h += `<div class="bloc"><h3>Sauvegarde</h3><p class="aide">Tes données sont seulement sur ce téléphone. Si tu supprimes l'appli ou les données de Safari, elles disparaissent. Garde une sauvegarde de temps en temps (dans Fichiers ou par mail).</p>
+  h += `<div class="bloc"><h3>Sauvegarde</h3><p class="aide">Tes données sont seulement sur ce téléphone. Garde une sauvegarde de temps en temps (dans Fichiers ou par mail).</p>
    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="exp">Enregistrer une sauvegarde</button><button class="btn discret" id="imp">Restaurer</button></div>
    <p class="aide" style="margin-top:14px">${S.entrees.length} saisie${S.entrees.length > 1 ? 's' : ''} enregistrée${S.entrees.length > 1 ? 's' : ''}.</p></div>`;
-  h += `<div class="bloc"><p class="aide">Le Bocal v1 · marche hors ligne, sans compte, sans abonnement.</p></div>`;
+  h += `<div class="bloc"><p class="aide">Le Bocal v13 · marche hors ligne, sans compte, sans abonnement.</p></div>`;
   $('#reglages').innerHTML = h;
 }
 $('#reglages').addEventListener('change', ev => {
   const t = ev.target, R = S.reglages;
-  if (t.id === 'r-rep') R.repere = Math.max(0, parseFloat(t.value) || 0);
-  else if (t.id === 'r-cb') R.nomCB = t.value.trim() || 'CB Attos';
-  else if (t.id === 'r-cig') R.cigParPaquet = Math.max(1, parseInt(t.value) || 20);
-  else if (t.dataset.bc) { const id = t.dataset.bc; R.catsBocal = t.checked ? [...new Set(R.catsBocal.concat(id))] : R.catsBocal.filter(x => x !== id); }
-  sauver(); toast('Enregistré');
+  if (t.id === 'r-rep') { R.repere = Math.max(0, parseFloat(t.value) || 0); sauver(); toast('Enregistré'); }
 });
 $('#reglages').addEventListener('click', ev => {
   const b = ev.target.closest('button'); if (!b) return;
-  if (b.dataset.rc) { const c = cat(b.dataset.rc); const n = prompt('Nom de la catégorie', c.nom); if (n && n.trim()) { c.nom = n.trim(); sauver(); rendreReglages(); } }
-  else if (b.dataset.hc) { const c = cat(b.dataset.hc); c.cache = !c.cache; sauver(); rendreReglages(); }
-  else if (b.dataset.ea) { const [ci, ai] = b.dataset.ea.split('|'); editerArticle(cat(ci), article(ci, ai)); }
-  else if (b.dataset.aa) { const c = cat(b.dataset.aa); const a = art(uid(), 'Nouvel article'); c.articles.push(a); sauver(); editerArticle(c, a, true); }
-  else if (b.id === 'add-cat') { const n = prompt('Nom de la nouvelle catégorie'); if (n && n.trim()) { S.cats.push({ id: uid(), nom: n.trim(), cache: false, articles: [] }); sauver(); rendreReglages(); } }
+  if (b.dataset.ea) { const [ci, ai] = b.dataset.ea.split('|'); editerArticle(cat(ci), article(ci, ai)); }
+  else if (b.id === 'add-art') { const c = cat('bar'); const a = art(uid(), 'Nouvel article'); c.articles.push(a); sauver(); editerArticle(c, a, true); }
   else if (b.dataset.ev) editerEnvie(Number(b.dataset.ev));
   else if (b.id === 'add-env') { S.reglages.envies.push({ nom: 'nouvelle envie', g: 'f', prix: 50 }); sauver(); editerEnvie(S.reglages.envies.length - 1); }
   else if (b.id === 'exp') exporter();
@@ -879,24 +759,19 @@ $('#reglages').addEventListener('click', ev => {
 });
 function editerArticle(c, a, nouveau) {
   pv = null;
-  feuille(`<h4>${nouveau ? 'Nouvel article' : esc(a.nom)}</h4><div class="sous">${esc(c.nom)}</div>
+  feuille(`<h4>${nouveau ? 'Nouvel article' : esc(a.nom)}</h4>
    <div class="champ" style="margin-top:14px"><label>Nom</label></div><input id="fa-nom" value="${esc(a.nom)}">
-   <div class="champ"><label for="fa-prix">Prix habituel (vide = demandé au 1er toucher)</label><input type="number" id="fa-prix" inputmode="decimal" step="0.01" value="${a.prix === null ? '' : a.prix}"></div>
-   <label class="check"><input type="checkbox" id="fa-dem" ${a.demander ? 'checked' : ''}>Taper le montant à chaque fois</label>
-   <label class="check"><input type="checkbox" id="fa-alc" ${a.alcool ? 'checked' : ''}>Contient de l'alcool (compte comme un verre)</label>
-   <div class="champ"><label for="fa-std">Verres standard (demi = 1, pinte = 2)</label><input type="number" id="fa-std" min="0.5" step="0.5" value="${a.std || 1}"></div>
-   <label class="check"><input type="checkbox" id="fa-paq" ${a.paquet ? 'checked' : ''}>C'est un paquet de cigarettes</label>
-   <label class="check"><input type="checkbox" id="fa-clo" ${a.clope ? 'checked' : ''}>C'est une cigarette fumée (comptée une par une)</label>
-   <label class="check"><input type="checkbox" id="fa-cache" ${a.cache ? 'checked' : ''}>Masquer de l'écran de saisie</label>
-   <div class="actions"><button class="btn danger" id="fa-sup">Supprimer</button><button class="btn plein" id="fa-ok">Enregistrer</button></div>`);
+   <div class="champ"><label for="fa-prix">Prix habituel</label><input type="number" id="fa-prix" inputmode="decimal" step="0.01" value="${a.prix === null ? '' : a.prix}"></div>
+   <label class="check"><input type="checkbox" id="fa-alc" ${a.alcool ? 'checked' : ''}>C'est de l'alcool (va dans le bocal)</label>
+   <div class="actions"><button class="btn danger" id="fa-sup">Retirer de la liste</button><button class="btn plein" id="fa-ok">Enregistrer</button></div>`);
   $('#fa-ok').onclick = () => {
     a.nom = $('#fa-nom').value.trim() || a.nom;
     const p = $('#fa-prix').value; a.prix = p === '' ? null : arr(parseFloat(p) || 0);
-    a.demander = $('#fa-dem').checked; a.alcool = $('#fa-alc').checked; a.std = parseFloat($('#fa-std').value) || 1;
-    a.paquet = $('#fa-paq').checked; a.clope = $('#fa-clo').checked; a.cache = $('#fa-cache').checked;
+    a.alcool = $('#fa-alc').checked;
     sauver(); fermer(); rendreReglages(); toast('Enregistré');
   };
-  $('#fa-sup').onclick = () => { if (!confirm('Supprimer « ' + a.nom + ' » ? Les saisies déjà faites restent dans le bilan.')) return; c.articles = c.articles.filter(x => x !== a); sauver(); fermer(); rendreReglages(); };
+  // retirer = masquer : les saisies déjà faites restent dans le bilan
+  $('#fa-sup').onclick = () => { a.cache = true; sauver(); fermer(); rendreReglages(); toast('Retiré de la liste'); };
 }
 function editerEnvie(i) {
   const v = S.reglages.envies[i];
@@ -923,73 +798,10 @@ $('#fichier').addEventListener('change', async ev => {
     const d = JSON.parse(await f.text());
     if (!d || !Array.isArray(d.entrees) || !Array.isArray(d.cats)) throw new Error('format');
     if (!confirm('Remplacer les données de ce téléphone par cette sauvegarde (' + d.entrees.length + ' saisies) ?')) return;
-    S = d; if (!S.reglages) S.reglages = depart().reglages; sauver(); rendreTout(); toast('Sauvegarde restaurée');
+    localStorage.setItem(CLE, JSON.stringify(d)); charger(); sauver(); rendreTout(); toast('Sauvegarde restaurée');
   } catch (e) { alert("Ce fichier n'est pas une sauvegarde du Bocal."); }
   ev.target.value = '';
 });
-
-/* ---------- récompenses ---------- */
-const PHRASES = [
-  "Ce qui n'est pas parti en mousse est resté pour toi.",
-  "Tes soirs libres ont fait des petits.",
-  "La marée monte doucement dans ta tirelire.",
-  "Petite marée, grand trésor.",
-  "Ce soir-là, tu as dit non. Aujourd'hui, tu peux dire oui.",
-  "Le meilleur verre, c'est parfois celui qu'on transforme en autre chose.",
-  "Tu as semé des soirs tranquilles. Voilà la récolte.",
-  "Ton futur toi te remercie. Ton toi d'aujourd'hui aussi.",
-  "Un coquillage, ça ne s'achète pas. Ça se ramasse.",
-  "Rien ne presse : ton cadeau t'attend dès demain.",
-  "Il y a des soirs qui valent de l'or. Ceux-là en font partie.",
-  "Plusieurs soirs, tu as pris soin de toi. Ça se fête."];
-const hasard = l => l[Math.floor(Math.random() * l.length)];
-function confettis() {
-  const c = document.createElement('div'); c.className = 'confetti';
-  const coul = ['#efdfbb', '#e98a6b', '#7fb7a4', '#f7ead2', '#f0a73a', '#e9b7a6'];
-  for (let i = 0; i < 80; i++) {
-    const p = document.createElement('i');
-    p.style.left = Math.random() * 100 + 'vw'; p.style.background = coul[i % coul.length];
-    p.style.setProperty('--dx', (Math.random() * 120 - 60) + 'px'); p.style.setProperty('--rot', (Math.random() * 900 - 450) + 'deg');
-    p.style.animationDelay = Math.random() * 0.6 + 's';
-    c.appendChild(p);
-  }
-  document.body.appendChild(c); setTimeout(() => c.remove(), 3800);
-}
-function surprises() {
-  if ($('#voile').classList.contains('on') || document.getElementById('splash')) return;
-  const auj = aujourdhui();
-  const nouvelles = semainesLibres(S.entrees, auj).filter(l => !S.fetes.includes(l));
-  if (nouvelles.length) {
-    S.fetes = S.fetes.concat(nouvelles); sauver(); confettis(); pv = null;
-    feuille(`<div style="text-align:center"><svg width="80" height="80" viewBox="-8 -8 16 16"><path d="M0 -6 L1.8 -1.8 6 -1.2 2.8 1.8 3.6 6 0 3.8 -3.6 6 -2.8 1.8 -6 -1.2 -1.8 -1.8Z" fill="#e98a6b"/></svg>
-      <h4 style="margin-top:6px">Une semaine entière libre</h4><div class="cookie-phrase">Sept soirs de suite. Une étoile de mer rejoint ton bocal.</div></div>
-      <div class="actions"><button class="btn plein" id="ok-etoile">Merci</button></div>`);
-    $('#ok-etoile').onclick = () => { fermer(); rendreTout(); };
-    return;
-  }
-  const ep = epargne(S.entrees, S.bons, auj);
-  const possibles = S.reglages.envies.filter(v => v.prix > 0 && v.prix <= ep);
-  if (!possibles.length || S.dernierCookie === auj) return;
-  S.dernierCookie = auj; sauver();
-  cookie(hasard(possibles), ep);
-}
-function cookie(v, ep) {
-  pv = null;
-  feuille(`<div class="lab" style="color:var(--sage)">Un coquillage s'ouvre</div>
-    <div class="cookie-phrase">${esc(hasard(PHRASES))}</div>
-    <div class="pas"><b>${euros(ep, true)}</b> mis de côté. De quoi t'offrir ${nombre(1, v.g)} ${esc(v.nom)} (${euros(v.prix, true)}).</div>
-    <div class="actions" style="flex-direction:column"><button class="btn plein" id="ck-offre">Je me l'offre</button><button class="btn" id="ck-garde">Je garde pour plus grand</button><button class="btn discret" id="ck-tard">Plus tard</button></div>`);
-  $('#ck-offre').onclick = () => {
-    const auj = aujourdhui();
-    const b = { id: uid(), nom: v.nom, g: v.g, montant: v.prix, cree: auj, valable: ajouterJours(auj, 1), offert: null };
-    S.bons.push(b); sauver();
-    feuille(`<div class="bon"><div class="t">Bon pour</div><div class="n">${nombre(1, v.g)} ${esc(v.nom)}</div><div class="v">${euros(v.prix, true)}</div><div class="d">valable dès ${dateCourte(b.valable)} · rien ne s'achète le jour même</div></div>
-      <div class="actions"><button class="btn plein" id="bon-ok">Je le garde</button></div>`);
-    $('#bon-ok').onclick = () => { fermer(); rendreTout(); };
-  };
-  $('#ck-garde').onclick = () => { fermer(); toast('Gardé. Ça grossit pour plus grand.'); };
-  $('#ck-tard').onclick = () => fermer();
-}
 
 /* ---------- navigation ---------- */
 let ecran = 'saisir';
@@ -1005,13 +817,14 @@ document.querySelector('nav').addEventListener('click', e => {
   rendreTout();
 });
 // au retour dans l'appli (le lendemain par exemple), on remet la date à jour
-document.addEventListener('visibilitychange', () => { if (document.hidden) { jourSaisie = null; derniere = null; } else { rendreTout(); surprises(); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { jourSaisie = null; derniere = null; } else rendreTout(); });
+
 sauver();
 rendreTout();
 // ouverture : un toucher la passe
 const splash = document.getElementById('splash');
 let splashFini = false;
-function finSplash() { if (splashFini) return; splashFini = true; splash.classList.add('out'); setTimeout(() => { splash.remove(); surprises(); }, 500); }
+function finSplash() { if (splashFini) return; splashFini = true; splash.classList.add('out'); setTimeout(() => splash.remove(), 500); }
 splash.addEventListener('click', finSplash);
 setTimeout(finSplash, matchMedia('(prefers-reduced-motion: reduce)').matches ? 600 : 6500);
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
