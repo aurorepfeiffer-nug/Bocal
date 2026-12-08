@@ -412,12 +412,12 @@ const ENVIES_IA = [
   { nom: 'mois de ChatGPT', g: 'm', prix: 23 }];
 ENVIES.push(...ENVIES_IA);
 function art(id, nom, o) { return Object.assign({ id, nom, prix: null, recents: [], alcool: false, std: 1, paquet: false, demander: false, cache: false }, o || {}); }
-const ORDRE_BAR = ['biere', 'tarte', 'bretzel', 'vin', 'cafe', 'soft'];
+const ORDRE_BAR = ['biere', 'tarte', 'bretzel', 'vin', 'spiritueux', 'cafe', 'soft'];
 function depart() {
   return {
-    v: 13, intro: true, migV13: true, migV132: true,
+    v: 13, intro: true, migV13: true, migV132: true, migV134: true,
     cats: [
-      { id: 'bar', nom: 'Au bar ou au café', cache: false, articles: [art('biere', 'Bière', { alcool: true }), art('tarte', 'Tarte flambée'), art('bretzel', 'Bretzel'), art('vin', 'Vin', { alcool: true }), art('cafe', 'Café'), art('soft', 'Soft')] },
+      { id: 'bar', nom: 'Au bar ou au café', cache: false, articles: [art('biere', 'Bière', { alcool: true }), art('tarte', 'Tarte flambée'), art('bretzel', 'Bretzel'), art('vin', 'Vin', { alcool: true }), art('spiritueux', 'Spiritueux', { alcool: true }), art('cafe', 'Café'), art('soft', 'Soft')] },
       { id: 'tabac', nom: 'Tabac', cache: false, articles: [art('paquet', 'Paquet de cigarettes', { paquet: true })] }],
     entrees: [],
     reglages: { repere: 50, catsBocal: ['alcool'], cigParPaquet: 20, envies: ENVIES.map(e => Object.assign({}, e)) }
@@ -454,6 +454,17 @@ function charger() {
     S.cats.forEach(c => c.articles.forEach(a => { if (a.id === 'paquet' && a.nom === 'Paquet de clopes') a.nom = 'Paquet de cigarettes'; }));
     ENVIES_IA.forEach(v => { if (!S.reglages.envies.some(x => x.nom === v.nom)) S.reglages.envies.push(Object.assign({}, v)); });
     S.migV132 = true;
+  }
+  // v13.4 : « Spiritueux » (verre ou bouteille), marqué alcool, juste après le vin.
+  // Si le téléphone a déjà un article « spiritueux » (ajouté à la main, même retiré de la liste), on n'y touche pas.
+  if (!S.migV134) {
+    const deja = S.cats.some(c => c.articles.some(a => a.id === 'spiritueux' || /spiritueux/i.test(a.nom || '')));
+    const bar = S.cats.find(c => c.id === 'bar');
+    if (!deja && bar) {
+      const i = bar.articles.findIndex(a => a.id === 'vin');
+      bar.articles.splice(i < 0 ? bar.articles.length : i + 1, 0, art('spiritueux', 'Spiritueux', { alcool: true }));
+    }
+    S.migV134 = true;
   }
 }
 function sauver() {
