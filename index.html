@@ -415,7 +415,7 @@ function art(id, nom, o) { return Object.assign({ id, nom, prix: null, recents: 
 const ORDRE_BAR = ['biere', 'tarte', 'bretzel', 'vin', 'spiritueux', 'cafe', 'soft'];
 function depart() {
   return {
-    v: 13, intro: true, migV13: true, migV132: true, migV134: true,
+    v: 13, intro: true, migV13: true, migV132: true, migV134: true, migV135: true,
     cats: [
       { id: 'bar', nom: 'Au bar ou au café', cache: false, articles: [art('biere', 'Bière', { alcool: true }), art('tarte', 'Tarte flambée'), art('bretzel', 'Bretzel'), art('vin', 'Vin', { alcool: true }), art('spiritueux', 'Spiritueux', { alcool: true }), art('cafe', 'Café'), art('soft', 'Soft')] },
       { id: 'tabac', nom: 'Tabac', cache: false, articles: [art('paquet', 'Paquet de cigarettes', { paquet: true })] }],
@@ -465,6 +465,26 @@ function charger() {
       bar.articles.splice(i < 0 ? bar.articles.length : i + 1, 0, art('spiritueux', 'Spiritueux', { alcool: true }));
     }
     S.migV134 = true;
+  }
+  // v13.5 : réparation. Un « Spiritueux » ajouté à la main puis retiré empêchait l'ajout de la v13.4.
+  // Résultat voulu sur chaque téléphone : un seul Spiritueux visible, marqué alcool, juste après le vin.
+  // On réutilise l'article existant (ses saisies restent sur une seule ligne du bilan) ; sinon on en crée un.
+  if (!S.migV135) {
+    const bar = S.cats.find(c => c.id === 'bar');
+    if (bar) {
+      const est = a => a.id === 'spiritueux' || /spiritueux/i.test(a.nom || '');
+      const tous = S.cats.flatMap(c => c.articles.filter(est).map(a => ({ c, a })));
+      const vu = tous.find(x => !x.a.cache);
+      const choix = vu || tous[tous.length - 1];
+      let a;
+      if (choix) {
+        a = choix.a;
+        a.cache = false; a.alcool = true;
+        if (choix.c === bar) bar.articles.splice(bar.articles.indexOf(a), 1); else a = null; // hors du bar : on le laisse où il est
+      } else a = art('spiritueux', 'Spiritueux', { alcool: true });
+      if (a) { const i = bar.articles.findIndex(x => x.id === 'vin'); bar.articles.splice(i < 0 ? bar.articles.length : i + 1, 0, a); }
+    }
+    S.migV135 = true;
   }
 }
 function sauver() {
