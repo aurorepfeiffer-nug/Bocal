@@ -119,7 +119,7 @@ nav button.on{color:var(--foam);font-style:italic}
 .ronds i.x{border:1.5px dashed var(--amber);background:rgba(240,167,58,.18)}
 .sem7{display:flex;justify-content:space-between;margin:8px 0 14px}.j7{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;color:var(--mist)}.pt{width:26px;height:26px;border-radius:50%;background:rgba(247,234,210,.06)}.pt.v{background:var(--amber)}.pt.s{background:var(--sage)}.pt.f{background:transparent;border:1px dashed rgba(247,234,210,.18)}.pq{font-family:var(--sans);font-style:normal;font-size:13px;color:var(--mist);text-decoration:underline;margin-left:6px}
 .catl.alc{border-left:3px solid var(--amber);padding-left:12px;margin-left:-15px;background:rgba(240,167,58,.07)}.catl.alc .k{font-size:21px}.catl.alc .v{font-size:30px;color:var(--amber)}.toutcompris{font-size:15px;color:var(--mist);text-align:right;padding-top:12px}.toutcompris b{color:var(--foam);font-family:var(--serif);font-weight:400;font-size:20px}
-.poste{padding:9px 0}.pl{display:flex;justify-content:space-between;align-items:baseline}.pn{font-family:var(--serif);font-size:19px}.pn small{font-family:var(--sans);font-size:14px;color:var(--mist);margin-left:4px}.pv{font-family:var(--serif);font-weight:300;font-size:20px;white-space:nowrap}.pb{height:6px;background:rgba(247,234,210,.06);border-radius:3px;margin-top:6px;overflow:hidden}.pb i{display:block;height:100%;border-radius:3px}
+.poste{padding:9px 0}.pl{display:flex;justify-content:space-between;align-items:baseline;gap:14px}.pn{font-family:var(--serif);font-size:19px}.pn small{font-family:var(--sans);font-size:14px;color:var(--mist);margin-left:4px;white-space:nowrap}.pv{font-family:var(--serif);font-weight:300;font-size:20px;white-space:nowrap}.pb{height:6px;background:rgba(247,234,210,.06);border-radius:3px;margin-top:6px;overflow:hidden}.pb i{display:block;height:100%;border-radius:3px}
 .pas{font-family:var(--serif);font-style:italic;font-weight:300;font-size:18px;color:var(--mist);line-height:1.5}
 .pas b{color:var(--foam);font-weight:500;font-style:normal}
 .btn{display:inline-block;padding:11px 16px;border:1px solid var(--amber);color:var(--amber);border-radius:3px;font-size:17px;font-weight:500}
@@ -404,14 +404,20 @@ const ENVIES = [
   { nom: 'plein pour le van', g: 'm', prix: 90 }, { nom: 'jeu PS5', g: 'm', prix: 70 },
   { nom: 'cours de chant', g: 'm', prix: 40 }, { nom: 'soirée au théâtre', g: 'f', prix: 30 },
   { nom: 'soin pour les cheveux', g: 'm', prix: 20 }, { nom: 'tee-shirt', g: 'm', prix: 25 }];
+// v13.2 : les abonnements IA (prix du mois, relevés en décembre 2026, à ajuster dans Réglages)
+const ENVIES_IA = [
+  { nom: 'mois de Higgsfield', g: 'm', prix: 19 }, { nom: 'mois de Google Flow', g: 'm', prix: 22 },
+  { nom: 'mois de Midjourney', g: 'm', prix: 10 }, { nom: 'mois de Claude', g: 'm', prix: 22 },
+  { nom: 'mois de ChatGPT', g: 'm', prix: 23 }];
+ENVIES.push(...ENVIES_IA);
 function art(id, nom, o) { return Object.assign({ id, nom, prix: null, recents: [], alcool: false, std: 1, paquet: false, demander: false, cache: false }, o || {}); }
 const ORDRE_BAR = ['biere', 'tarte', 'bretzel', 'vin', 'cafe', 'soft'];
 function depart() {
   return {
-    v: 13, intro: true, migV13: true,
+    v: 13, intro: true, migV13: true, migV132: true,
     cats: [
       { id: 'bar', nom: 'Au bar ou au café', cache: false, articles: [art('biere', 'Bière', { alcool: true }), art('tarte', 'Tarte flambée'), art('bretzel', 'Bretzel'), art('vin', 'Vin', { alcool: true }), art('cafe', 'Café'), art('soft', 'Soft')] },
-      { id: 'tabac', nom: 'Tabac', cache: false, articles: [art('paquet', 'Paquet de clopes', { paquet: true })] }],
+      { id: 'tabac', nom: 'Tabac', cache: false, articles: [art('paquet', 'Paquet de cigarettes', { paquet: true })] }],
     entrees: [],
     reglages: { repere: 50, catsBocal: ['alcool'], cigParPaquet: 20, envies: ENVIES.map(e => Object.assign({}, e)) }
   };
@@ -440,6 +446,13 @@ function charger() {
     }
     S.reglages.catsBocal = ['alcool'];
     S.migV13 = true;
+  }
+  // v13.2 : « Paquet de clopes » devient « Paquet de cigarettes » (sauf s'il a été renommé à la main),
+  // et les abonnements IA rejoignent les envies. Rien n'est effacé.
+  if (!S.migV132) {
+    S.cats.forEach(c => c.articles.forEach(a => { if (a.id === 'paquet' && a.nom === 'Paquet de clopes') a.nom = 'Paquet de cigarettes'; }));
+    ENVIES_IA.forEach(v => { if (!S.reglages.envies.some(x => x.nom === v.nom)) S.reglages.envies.push(Object.assign({}, v)); });
+    S.migV132 = true;
   }
 }
 function sauver() {
@@ -550,10 +563,10 @@ function rendreSaisie(flashId) {
   if (jourSaisie) $('#retour-auj').onclick = () => { jourSaisie = null; derniere = null; rendreSaisie(); };
   $('#t-total').innerHTML = bigNum(enAlcool);
   $('#t-verres').textContent = 'en alcool · ' + verresMots(r.verres);
-  $('#t-courses').textContent = autres > 0 ? '+ ' + euros(autres) + ' le reste (café, à manger, clopes)' : '';
+  $('#t-courses').textContent = autres > 0 ? '+ ' + euros(autres) + ' le reste (café, à manger, cigarettes)' : '';
   const ym = auj.slice(0, 7);
   $('#mini').innerHTML = bocalSVG(depenseAlcool(e => e.jour.startsWith(ym)), S.reglages.repere, true);
-  $('#intro').innerHTML = S.intro ? `<div class="intro"><b>Le Bocal</b> note ce que tu dépenses quand tu sors : bières, vin, café, tartes flambées, bretzels, clopes. Touche un article, tape le prix du bar, c'est noté. Rien ne sonne, et tes données restent sur ce téléphone.<br><button id="intro-ok">Commencer</button></div>` : '';
+  $('#intro').innerHTML = S.intro ? `<div class="intro"><b>Le Bocal</b> note ce que tu dépenses quand tu sors : bières, vin, café, tartes flambées, bretzels, cigarettes. Touche un article, tape le prix du bar, c'est noté. Rien ne sonne, et tes données restent sur ce téléphone.<br><button id="intro-ok">Commencer</button></div>` : '';
   if (S.intro) $('#intro-ok').onclick = () => { S.intro = false; sauver(); rendreSaisie(); };
   $('#items').innerHTML = liste().map(({ c, a }) => {
     const q = S.entrees.filter(e => cleJour(e.t) === auj && e.cat === c.id && e.art === a.id).reduce((x, e) => x + (e.qte || 1), 0);
@@ -680,10 +693,10 @@ function rendreBilan() {
   if (lp.length) {
     const maxP = Math.max(...lp.map(p => p.total), 1);
     const total = arr(lp.reduce((x, p) => x + p.total, 0));
-    h += `<div class="bloc"><h3>Poste par poste</h3>${lp.map(p => `<div class="poste"><div class="pl"><span class="pn">${esc(p.n)} <small>× ${p.qte}${p.paquet ? ' (≈ ' + p.qte * (R.cigParPaquet || 20) + ' clopes)' : ''}</small></span><span class="pv">${euros(arr(p.total))}</span></div><div class="pb"><i style="width:${Math.max(2, Math.round(p.total / maxP * 100))}%;background:${p.alcool ? 'var(--amber)' : 'var(--sand1)'}"></i></div></div>`).join('')}
+    h += `<div class="bloc"><h3>Poste par poste</h3>${lp.map(p => `<div class="poste"><div class="pl"><span class="pn">${esc(p.n)} <small>× ${p.qte}${p.paquet ? ' (≈ ' + p.qte * (R.cigParPaquet || 20) + ' cigarettes)' : ''}</small></span><span class="pv">${euros(arr(p.total))}</span></div><div class="pb"><i style="width:${Math.max(2, Math.round(p.total / maxP * 100))}%;background:${p.alcool ? 'var(--amber)' : 'var(--sand1)'}"></i></div></div>`).join('')}
       <div class="toutcompris">Total ${vue.k === 'mois' ? 'du mois' : 'de la semaine'} : <b>${euros(total)}</b></div></div>`;
   } else h += `<div class="bloc"><div class="vide">Aucune saisie sur cette période.</div></div>`;
-  if (vue.k === 'mois') h += calendrierHTML(B.ym, auj);
+  // v13.2 : le calendrier « soir après soir » est retiré du Bilan (on boit aussi à la maison, il ne disait rien de juste).
   // qui a payé
   const parQui = f => arr(S.entrees.filter(e => f(e) && dansPeriode(e)).reduce((x, e) => x + (e.prix || 0), 0));
   const qui = [[CB_ATTOS, parQui(e => e.cb)], [CB_AURORE, parQui(e => e.carte)], ['En espèces', parQui(e => e.esp)]].filter(x => x[1] > 0);
