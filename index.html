@@ -150,6 +150,7 @@ nav button.on{color:var(--foam);font-style:italic}
 .feuille .sous{font-size:14px;color:var(--mist);margin-top:2px}
 .ecran{font-family:var(--serif);font-weight:300;font-size:52px;text-align:center;margin:14px 0 6px;min-height:60px}
 .ecran i{font-style:italic;font-size:29px;color:var(--amber)}
+.combien{display:flex;align-items:center;justify-content:center;gap:8px}.combien span{font-size:14px;color:var(--mist);margin-right:4px}.combien .chip{min-width:44px;min-height:40px}
 .clavier{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
 .clavier button{padding:15px 0;font-size:24px;font-family:var(--serif);border:1px solid var(--line);border-radius:6px;background:rgba(247,234,210,.03)}
 .clavier button:active{background:rgba(240,167,58,.2)}
@@ -478,6 +479,7 @@ function article(cid, aid) { const c = cat(cid); return c && c.articles.find(a =
 function liste() { const l = []; S.cats.filter(c => !c.cache).forEach(c => c.articles.filter(a => !a.cache).forEach(a => l.push({ c, a }))); return l; }
 const CB_ATTOS = 'CB Attos', CB_AURORE = 'CB Aurore';
 function payeur(e) { return e.cb ? CB_ATTOS : e.carte ? CB_AURORE : e.esp ? 'espèces' : ''; }
+function nomQ(e) { return esc(e.nom) + ((e.qte || 1) > 1 ? ' × ' + e.qte : ''); }
 function verresMots(n) { return n === 0 ? 'aucun verre' : nombre(n, 'm') + (n > 1 ? ' verres' : ' verre'); }
 function bigNum(x) { const e = Math.round(x); const exact = Math.abs(x - e) < 0.005; return (exact ? String(e).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') : x.toFixed(2).replace('.', ',')) + '<i>€</i>'; }
 let toastT;
@@ -581,12 +583,12 @@ function rendreSaisie(flashId) {
 function rendreDerniere() {
   const e = S.entrees.find(x => x.id === derniere);
   if (!e) { $('#derniere').innerHTML = ''; return; }
-  $('#derniere').innerHTML = `<div class="derniere"><div class="q"><span>Ajouté : <b>${esc(e.nom)}</b>${payeur(e) ? ' · ' + payeur(e) : ''}</span><span>${euros(e.prix)}</span></div>
+  $('#derniere').innerHTML = `<div class="derniere"><div class="q"><span>Ajouté : <b>${nomQ(e)}</b>${payeur(e) ? ' · ' + payeur(e) : ''}</span><span>${euros(e.prix)}</span></div>
    <div class="chips"><button class="chip" data-autre="1">corriger</button><button class="chip x" data-annul="1">annuler</button></div></div>`;
 }
 function rendreJour(auj) {
   const l = S.entrees.filter(e => cleJour(e.t) === auj).sort((a, b) => b.t - a.t);
-  $('#jour').innerHTML = l.length ? l.map(e => `<button class="ligne" data-e="${e.id}"><span class="h">${heure(e.t)}</span><span class="m">${esc(e.nom)}${payeur(e) ? '<em>' + payeur(e) + '</em>' : ''}</span><span class="v">${euros(e.prix)}</span></button>`).join('') : '<div class="vide">Rien pour l\'instant.</div>';
+  $('#jour').innerHTML = l.length ? l.map(e => `<button class="ligne" data-e="${e.id}"><span class="h">${heure(e.t)}</span><span class="m">${nomQ(e)}${payeur(e) ? '<em>' + payeur(e) + '</em>' : ''}</span><span class="v">${euros(e.prix)}</span></button>`).join('') : '<div class="vide">Rien pour l\'instant.</div>';
 }
 $('#j-prec').onclick = () => { jourSaisie = ajouterJours(jourSaisie || aujourdhui(), -1); derniere = null; rendreSaisie(); };
 $('#j-suiv').onclick = () => { if (!jourSaisie) return; const k = ajouterJours(jourSaisie, 1); jourSaisie = k >= aujourdhui() ? null : k; derniere = null; rendreSaisie(); };
@@ -607,13 +609,13 @@ $('#jour').addEventListener('click', ev => { const b = ev.target.closest('[data-
 /* pavé de montant : nouvelle saisie ou correction */
 let pv = null;
 function pave(c, a) {
-  pv = { c, a, txt: '', carte: false, cb: false, e: null };
+  pv = { c, a, txt: '', qte: 1, carte: false, cb: false, e: null };
   dessinerPave();
 }
 function editer(e) {
   const c = cat(e.cat) || { id: e.cat, nom: '' };
   const a = article(e.cat, e.art) || { id: e.art, nom: e.nom, recents: [], alcool: e.alcool, prix: e.prix };
-  pv = { c, a, txt: String(e.prix).replace('.', ','), carte: !!e.carte, cb: !!e.cb, e };
+  pv = { c, a, txt: String(e.prix).replace('.', ','), qte: e.qte || 1, carte: !!e.carte, cb: !!e.cb, e };
   dessinerPave();
 }
 function valeurPave() { const v = parseFloat((pv.txt || '0').replace(',', '.')); return isNaN(v) ? 0 : v; }
@@ -621,6 +623,7 @@ function dessinerPave() {
   const { a, e } = pv;
   feuille(`<h4>${esc(a.nom)}</h4><div class="sous">${e ? 'Saisie de ' + heure(e.t) + ', ' + dateCourte(cleJour(e.t)) : 'Tape le prix payé'}</div>
    <div class="ecran">${(pv.txt || '0')}<i>€</i></div>
+   <div class="combien"><span>combien ?</span>${[1, 2, 3, 4].map(n => `<button class="chip${pv.qte === n ? ' on' : ''}" data-q="${n}">${n}</button>`).join('')}</div>
    <div class="clavier">${['1', '2', '3', '4', '5', '6', '7', '8', '9', ',', '0', '⌫'].map(k => `<button data-k="${k}">${k}</button>`).join('')}</div>
    <div class="chips" style="justify-content:center;margin-top:14px">
     <button class="chip t${pv.cb ? ' on' : ''}" data-cb="1">${CB_ATTOS}</button>
@@ -635,7 +638,8 @@ $('#feuille').addEventListener('click', ev => {
     if (k === '⌫') pv.txt = pv.txt.slice(0, -1);
     else if (k === ',') { if (!pv.txt.includes(',')) pv.txt = (pv.txt || '0') + ','; }
     else if (!/,\d\d$/.test(pv.txt) && pv.txt.length < 7) pv.txt = (pv.txt === '0' ? '' : pv.txt) + k;
-  } else if (b.dataset.p) { pv.txt = String(b.dataset.p).replace('.', ','); }
+  } else if (b.dataset.q) { pv.qte = Number(b.dataset.q); }
+  else if (b.dataset.p) { pv.txt = String(b.dataset.p).replace('.', ','); }
   else if (b.dataset.cb) { pv.cb = !pv.cb; if (pv.cb) pv.carte = false; }
   else if (b.dataset.carte) { pv.carte = !pv.carte; if (pv.carte) pv.cb = false; }
   else if (b.dataset.x) { pv = null; return fermer(); }
@@ -644,12 +648,12 @@ $('#feuille').addEventListener('click', ev => {
     const v = valeurPave();
     if (v <= 0) { toast('Indique un prix'); return; }
     if (pv.e) {
-      pv.e.prix = arr(v); pv.e.carte = pv.carte; pv.e.cb = pv.cb; if (pv.carte || pv.cb) pv.e.esp = false;
+      pv.e.prix = arr(v); pv.e.qte = pv.qte; pv.e.carte = pv.carte; pv.e.cb = pv.cb; if (pv.carte || pv.cb) pv.e.esp = false;
       const a = article(pv.e.cat, pv.e.art); if (a) memoriserPrix(a, pv.e.prix);
       sauver(); toast('Corrigé');
     } else {
-      ajouter(pv.c, pv.a, v, { carte: pv.carte, cb: pv.cb });
-      toast(pv.a.nom + ' ajouté');
+      ajouter(pv.c, pv.a, v, { qte: pv.qte, carte: pv.carte, cb: pv.cb });
+      toast(pv.a.nom + (pv.qte > 1 ? ' × ' + pv.qte : '') + ' ajouté');
     }
     const flash = pv.e ? null : pv.c.id + '|' + pv.a.id;
     pv = null; fermer(); return rendreTout(flash);
